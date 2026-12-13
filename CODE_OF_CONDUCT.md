@@ -37,7 +37,7 @@ This Code of Conduct applies within all project spaces, including GitHub issues,
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported by contacting the project team at conduct@vertus.app. All complaints will be reviewed and investigated promptly and fairly. The project team is obligated to maintain confidentiality with regard to the reporter of an incident.
+Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported by contacting the maintainer privately through a [GitHub Security Advisory](https://github.com/theyasirahmad/block-social-media/security/advisories/new) (choose it even for non-security reports so the message stays private) or by opening an issue if the matter is not sensitive. All complaints will be reviewed and investigated promptly and fairly. The project team is obligated to maintain confidentiality with regard to the reporter of an incident.
 
 **Enforcement guidelines:**
 

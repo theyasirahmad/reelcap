@@ -4,8 +4,8 @@
 // It can apply ManagedSettings restrictions WITHOUT needing the main app to be running.
 //
 // Add this as a "Device Activity Monitor Extension" target in Xcode.
-// Bundle ID: com.vertus.focusguard.monitor
-// Parent app: com.vertus.focusguard
+// Bundle ID: dev.yasir.focusguard.monitor
+// Parent app: dev.yasir.focusguard
 
 import DeviceActivity
 import ManagedSettings
@@ -117,7 +117,7 @@ final class FocusGuardMonitor: DeviceActivityMonitor {
         // UNUserNotificationCenter.current() is NOT available in extensions directly.
         // Use App Groups to communicate to the main app for notification posting.
 
-        let defaults = UserDefaults(suiteName: "group.com.vertus.focusguard")
+        let defaults = UserDefaults(suiteName: "group.dev.yasir.focusguard")
         defaults?.set([
             "title": title,
             "body": body,

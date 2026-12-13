@@ -43,9 +43,9 @@ Two variants ship side-by-side:
 **`sideload/`** — Adds on-device VPN DNS proxy, full-screen overlay, AccessibilityService reel counter, Device Admin lock. For personal use.
 
 ```
-Minimum SDK: 23 (Android 6)
+Minimum SDK: 26 (Android 8)
 Target SDK: 35
-Package: com.vertus.focusguard (Play) / dev.yasir.focusguard (sideload)
+Package: dev.yasir.focusguard
 ```
 
 **Quick start:**

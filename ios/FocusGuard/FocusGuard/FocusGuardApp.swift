@@ -5,7 +5,7 @@
 // Required capabilities in Signing & Capabilities:
 //   - Family Controls (requires Apple entitlement request)
 //   - Push Notifications (for cooldown alerts)
-//   - App Groups: group.com.vertus.focusguard (shared with Extension)
+//   - App Groups: group.dev.yasir.focusguard (shared with Extension)
 //
 // Info.plist entries required:
 //   NSUserNotificationsUsageDescription — "FocusGuard sends alerts when your screen time limit is reached."
@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// The DeviceActivity extension writes notifications to a shared App Group.
     /// We pick them up here and post them via UNUserNotificationCenter.
     func checkPendingNotificationsFromExtension() {
-        let defaults = UserDefaults(suiteName: "group.com.vertus.focusguard")
+        let defaults = UserDefaults(suiteName: "group.dev.yasir.focusguard")
         guard
             let pending = defaults?.dictionary(forKey: "pending_notification"),
             let title = pending["title"] as? String,

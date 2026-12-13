@@ -46,10 +46,10 @@ Apple's Screen Time API enforces a security model: the entity that *applies* res
 2. Set your Team in Signing & Capabilities
 3. Add capabilities:
    - **Family Controls** (requires entitlement from Apple first)
-   - **App Groups**: `group.com.vertus.focusguard`
+   - **App Groups**: `group.dev.yasir.focusguard`
    - **Push Notifications**
 4. For the Extension target, add:
-   - **App Groups**: `group.com.vertus.focusguard` (same group, to share UserDefaults)
+   - **App Groups**: `group.dev.yasir.focusguard` (same group, to share UserDefaults)
 5. Build and run on a physical device (Screen Time API does not work in Simulator)
 
 ### File Structure

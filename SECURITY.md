@@ -14,9 +14,7 @@
 
 Report vulnerabilities privately via one of these methods:
 
-1. **GitHub Private Security Advisories** (preferred): Go to [Security → Advisories → New draft](https://github.com/theyasirahmad/block-social-media/security/advisories/new) in this repo.
-
-2. **Email:** security@vertus.app (PGP key available on request)
+**GitHub Private Security Advisories**: Go to [Security → Advisories → New draft](https://github.com/theyasirahmad/block-social-media/security/advisories/new) in this repo.
 
 ### What to include
 

@@ -407,7 +407,7 @@ struct AboutView: View {
                     Link(destination: URL(string: "https://github.com/theyasirahmad/block-social-media")!) {
                         Label("Source Code (GitHub)", systemImage: "chevron.left.forwardslash.chevron.right")
                     }
-                    Link(destination: URL(string: "https://vertus.app/focusguard/privacy")!) {
+                    Link(destination: URL(string: "https://theyasirahmad.github.io/block-social-media/privacy")!) {
                         Label("Privacy Policy", systemImage: "lock.shield")
                     }
                 }

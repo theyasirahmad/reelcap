@@ -1,0 +1,209 @@
+# FocusGuard iOS — XcodeGen spec
+# Generate the Xcode project with:  brew install xcodegen && cd ios && xcodegen generate
+# The generated FocusGuard.xcodeproj is not committed (see ios/.gitignore).
+
+name: FocusGuard
+
+options:
+  bundleIdPrefix: dev.yasir
+  deploymentTarget:
+    iOS: "17.4"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+# Signing: put your Apple team ID in Config/Signing.local.xcconfig (gitignored).
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+
+settings:
+  base:
+    # ── Branding: change the app's name and identifiers HERE only ──
+    # Every Info.plist, entitlement and bundle ID below references these, and
+    # Swift reads them at runtime through AppInfo (Shared/Core/AppInfo.swift).
+    APP_DISPLAY_NAME: FocusGuard
+    BUNDLE_ID_PREFIX: dev.yasir.focusguard
+    APP_GROUP_ID: group.$(BUNDLE_ID_PREFIX)
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: NO
+
+targets:
+
+  # ───────────────────────── Main app ─────────────────────────
+  FocusGuard:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Shared/Core
+      - path: Shared/Engine
+      - path: Shared/Report
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX)
+        INFOPLIST_FILE: Support/App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Support/App/FocusGuard.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: Support/App/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        AppDisplayName: $(APP_DISPLAY_NAME)
+        AppGroupIdentifier: $(APP_GROUP_ID)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Support/App/FocusGuard.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - $(APP_GROUP_ID)
+    dependencies:
+      - target: FocusGuardMonitor
+      - target: FocusGuardShieldConfiguration
+      - target: FocusGuardShieldAction
+      - target: FocusGuardReport
+    scheme:
+      gatherCoverageData: false
+
+  # ──────────── DeviceActivityMonitor extension (.monitor) ────────────
+  # Runs out-of-process when a monitored interval starts/ends or a usage
+  # threshold is reached. Applies and lifts shields.
+  FocusGuardMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Monitor
+      - path: Shared/Core
+      - path: Shared/Engine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).monitor
+        INFOPLIST_FILE: Support/Monitor/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Support/Monitor/FocusGuardMonitor.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Support/Monitor/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME) Monitor
+        AppDisplayName: $(APP_DISPLAY_NAME)
+        AppGroupIdentifier: $(APP_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).DeviceActivityMonitorExtension
+    entitlements:
+      path: Support/Monitor/FocusGuardMonitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - $(APP_GROUP_ID)
+
+  # ──────────── ShieldConfiguration extension (.shieldconfig) ────────────
+  # Supplies the custom shield UI shown over a blocked app or website.
+  FocusGuardShieldConfiguration:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/ShieldConfiguration
+      - path: Shared/Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).shieldconfig
+        INFOPLIST_FILE: Support/ShieldConfiguration/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Support/ShieldConfiguration/FocusGuardShieldConfiguration.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Support/ShieldConfiguration/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME) Shield
+        AppDisplayName: $(APP_DISPLAY_NAME)
+        AppGroupIdentifier: $(APP_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: Support/ShieldConfiguration/FocusGuardShieldConfiguration.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - $(APP_GROUP_ID)
+
+  # ──────────── ShieldAction extension (.shieldaction) ────────────
+  # Handles taps on the shield's buttons.
+  FocusGuardShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/ShieldAction
+      - path: Shared/Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).shieldaction
+        INFOPLIST_FILE: Support/ShieldAction/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Support/ShieldAction/FocusGuardShieldAction.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Support/ShieldAction/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME) Shield Action
+        AppDisplayName: $(APP_DISPLAY_NAME)
+        AppGroupIdentifier: $(APP_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    entitlements:
+      path: Support/ShieldAction/FocusGuardShieldAction.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - $(APP_GROUP_ID)
+
+  # ──────────── DeviceActivityReport extension (.report) ────────────
+  # ExtensionKit extension that renders today's usage inside the app.
+  # Apple sandboxes it: it can display usage data but cannot send it anywhere.
+  FocusGuardReport:
+    type: extensionkit-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Report
+      - path: Shared/Core
+      - path: Shared/Report
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).report
+        INFOPLIST_FILE: Support/Report/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Support/Report/FocusGuardReport.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Support/Report/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME) Report
+        AppDisplayName: $(APP_DISPLAY_NAME)
+        AppGroupIdentifier: $(APP_GROUP_ID)
+        EXAppExtensionAttributes:
+          EXExtensionPointIdentifier: com.apple.deviceactivityui.report-extension
+    entitlements:
+      path: Support/Report/FocusGuardReport.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - $(APP_GROUP_ID)

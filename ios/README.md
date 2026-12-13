@@ -1,101 +1,118 @@
-# FocusGuard — iOS
+# FocusGuard for iOS
 
-> **Status:** In development. Requires Apple FamilyControls entitlement (apply at developer.apple.com).
+SwiftUI app plus four Screen Time extensions. It uses Apple's FamilyControls,
+ManagedSettings and DeviceActivity frameworks with `.individual`
+(self-management) authorization. There's no server, no account and no
+analytics, and usage data never leaves the device.
 
-## Architecture
+> **The name will change.** "FocusGuard" is taken on the App Store. The display
+> name, bundle ID prefix and App Group live in **one place**: the `settings.base`
+> block at the top of [`project.yml`](project.yml) (`APP_DISPLAY_NAME`,
+> `BUNDLE_ID_PREFIX`, `APP_GROUP_ID`). Every Info.plist and entitlement
+> references them, and Swift reads them at runtime through
+> [`Shared/Core/AppInfo.swift`](Shared/Core/AppInfo.swift). No user-facing
+> name is hardcoded in Swift. Target and file names (FocusGuard, FocusGuardMonitor…)
+> are internal and don't need to change.
 
-FocusGuard iOS uses Apple's **Screen Time API** (iOS 15+):
+## What it does on iPhone
 
-| Framework | Role |
-|-----------|------|
-| `FamilyControls` | Authorization + app picker UI (`FamilyActivityPicker`) |
-| `ManagedSettings` | Apply/remove blocks on selected apps |
-| `DeviceActivity` | Monitor usage thresholds; fire extension when limit hit |
+| Feature | How |
+|---|---|
+| Time-based reel budget | `budget` activity (00:00–23:59, repeating) with a `limit` event after *reels × seconds-per-reel* of use in the selected apps (default ≈100 × ≈15 s = 25 min) and a `warn` event at 80% |
+| Cooldown | On `limit`, the monitor extension shields the selected tokens (store `cooldown`) and schedules a one-off `cooldownEnd` window starting at *now + cooldown*. Its `intervalDidStart` lifts the shield and re-arms the budget |
+| Daily limit | `daily` activity with `dailyLimit` / `dailyWarn` events; shield store `daily`, lifted at midnight |
+| Custom shield | ShieldConfiguration extension shows cooldown time left or the daily-limit message; ShieldAction's only button is **OK** (closes the app) |
+| Today's usage | DeviceActivityReport extension renders time in the selected apps inside the app (sandboxed by iOS) |
 
-The app has **two targets**:
+**What iOS doesn't allow** (also stated in the app's onboarding and Settings → "What iOS allows"):
 
-1. **FocusGuard** (main app) — SwiftUI dashboard, settings, PIN setup
-2. **FocusGuardExtension** (DeviceActivity Monitor extension) — runs out-of-process; enforces blocks when thresholds fire
+- Pausing only the Reels/Shorts/feed tab. iOS shields whole apps, categories or web domains.
+- Seeing individual reels. On iOS the budget is time-based, and store copy must say so.
+- Allowing long YouTube videos while blocking Shorts inside the YouTube app.
+- Pre-selecting TikTok/Instagram. The user picks apps with Apple's picker, and the app gets only opaque tokens.
 
-## Why a Separate Extension?
-
-Apple's Screen Time API enforces a security model: the entity that *applies* restrictions is separate from the entity that *monitors* usage. The extension runs in a sandboxed process and can apply `ManagedSettings` blocks without the main app being open.
-
-## iOS Limitations vs Android
-
-| Feature | Android | iOS |
-|---------|---------|-----|
-| Exact reel count | ✅ (AccessibilityService) | ❌ (time-based heuristic) |
-| Block specific in-app features (Reels vs DMs) | ✅ | ❌ (whole-app only) |
-| Works without root/sideload | ✅ (Play Store) | ✅ (App Store) |
-| VPN domain blocking | ✅ | ⚠️ (allowed, but can't block apps via VPN) |
-| PIN-hard bypass prevention | ✅ | Partial (Apple ID family PIN) |
-
-## Setup
-
-### Requirements
-
-- Xcode 15+
-- iOS 16+ deployment target (FamilyControls has best support on 16+)
-- Apple Developer Account ($99/year)
-- **FamilyControls entitlement** — apply at: https://developer.apple.com/contact/request/family-controls-distribution
-
-### Xcode Setup
-
-1. Open `ios/FocusGuard/FocusGuard.xcodeproj`
-2. Set your Team in Signing & Capabilities
-3. Add capabilities:
-   - **Family Controls** (requires entitlement from Apple first)
-   - **App Groups**: `group.dev.yasir.focusguard`
-   - **Push Notifications**
-4. For the Extension target, add:
-   - **App Groups**: `group.dev.yasir.focusguard` (same group, to share UserDefaults)
-5. Build and run on a physical device (Screen Time API does not work in Simulator)
-
-### File Structure
+## Layout
 
 ```
 ios/
-├── FocusGuard/
-│   └── FocusGuard/
-│       ├── FocusGuardApp.swift           # App entry point + AppDelegate
-│       ├── Models/
-│       │   └── AppModels.swift           # FocusConfig, DailyUsage, ShortFormApp
-│       ├── Services/
-│       │   └── BlockingService.swift     # ManagedSettings + DeviceActivity integration
-│       └── Views/
-│           └── ContentView.swift         # SwiftUI: Dashboard, Settings, About, Permission
-└── FocusGuardExtension/
-    └── FocusGuardMonitor.swift           # DeviceActivityMonitor extension
+├── project.yml                # XcodeGen spec (single source of truth)
+├── Config/Signing.xcconfig    # includes Signing.local.xcconfig (gitignored) for DEVELOPMENT_TEAM
+├── App/                       # SwiftUI app (onboarding, dashboard, settings)
+├── Shared/Core/               # Foundation-only: config, App Group state, AppInfo  → all targets
+├── Shared/Engine/             # BudgetEngine state machine, shields, notifications → app + monitor
+├── Shared/Report/             # DeviceActivityReport context name                  → app + report
+├── Extensions/Monitor/        # DeviceActivityMonitor (≈6 MB memory limit: no SwiftUI/FamilyControls)
+├── Extensions/ShieldConfiguration/
+├── Extensions/ShieldAction/
+├── Extensions/Report/         # ExtensionKit extension, embedded in FocusGuard.app/Extensions
+└── Support/                   # Info.plists + entitlements generated by XcodeGen (gitignored)
 ```
 
-## Reel Counter — iOS Approach
+## Targets and identifiers
 
-Apple does not expose scroll events through any public API. We use a time-based heuristic:
+| Target | Type | Bundle ID | Extension point |
+|---|---|---|---|
+| FocusGuard | App | `dev.yasir.focusguard` | — |
+| FocusGuardMonitor | App extension | `dev.yasir.focusguard.monitor` | `com.apple.deviceactivity.monitor-extension` |
+| FocusGuardShieldConfiguration | App extension | `dev.yasir.focusguard.shieldconfig` | `com.apple.ManagedSettingsUI.shield-configuration-service` |
+| FocusGuardShieldAction | App extension | `dev.yasir.focusguard.shieldaction` | `com.apple.ManagedSettings.shield-action-service` |
+| FocusGuardReport | ExtensionKit extension | `dev.yasir.focusguard.report` | `com.apple.deviceactivityui.report-extension` |
 
+Every target has the `com.apple.developer.family-controls` entitlement, the App
+Group `group.dev.yasir.focusguard`, and its own `PrivacyInfo.xcprivacy`
+(UserDefaults reasons `CA92.1` and `1C8F.1`; no tracking, no collected data).
+
+Minimum iOS: **17.4** (needed for `DeviceActivityEvent(... includesPastActivity:)`).
+
+## Build locally
+
+Requirements: macOS with the latest stable Xcode, and a **paid** Apple Developer
+account to run on a device. A free Personal Team can't use Family Controls, and
+Screen Time features don't work in the Simulator.
+
+```bash
+brew install xcodegen
+cd ios
+cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig   # put your team ID in it
+xcodegen generate
+open FocusGuard.xcodeproj
 ```
-estimated_reels = time_in_app_seconds ÷ average_reel_duration_seconds
-```
 
-Default average: **15 seconds/reel** (configurable). At 100 reels × 15s = **25 minutes** of short-form content triggers cooldown.
+Re-run `xcodegen generate` after pulling changes to `project.yml` or adding files.
+Don't edit the generated project or anything in `Support/`.
 
-This is less precise than Android's per-swipe detection. We're transparent about this in the UI.
+CI ([`.github/workflows/ios-ci.yml`](../.github/workflows/ios-ci.yml)) builds all
+five targets unsigned for the Simulator. It checks that each extension is
+embedded with the right extension point and privacy manifest, and that the
+monitor extension doesn't link SwiftUI or FamilyControls.
 
-**Future possibility:** A packet-level content length heuristic (each reel = one network segment of roughly 1–5MB) could approximate reel counts more accurately without Apple's permission, but this requires significant engineering and may violate App Store guidelines.
+## Signing and App Store setup (one-time)
 
-## Privacy
+1. **Enroll** in the Apple Developer Program as an **individual** ($99/year). The App Store shows your legal name as the seller.
+2. **Register the five App IDs** above in Certificates, Identifiers & Profiles. Enable **App Groups** on each and add `group.dev.yasir.focusguard`. Enable **Family Controls** on each.
+3. **Request the Family Controls (Distribution) entitlement** as the Account Holder: <https://developer.apple.com/contact/request/family-controls-distribution> (or App ID → *Capability Requests*). List all five bundle IDs in one request and say it uses `.individual` authorization for self-management (no parental features). Approval has taken from a day to several weeks, so file it on enrollment day. Until it's approved you can still develop on devices with the *Development* variant on a paid team.
+4. When it shows **Assigned**, regenerate the provisioning profiles (Xcode automatic signing does this) and confirm they include `com.apple.developer.family-controls`.
+5. **Archive** in Xcode (Any iOS Device → Product → Archive). Before uploading, confirm every executable carries the entitlement:
+   ```bash
+   for x in FocusGuard.app FocusGuard.app/PlugIns/*.appex FocusGuard.app/Extensions/*.appex; do
+     codesign -d --entitlements :- "$x" | grep -q family-controls && echo "OK  $x" || echo "MISSING  $x"
+   done
+   ```
+   App Review automatically rejects (2.5.1) builds where any target is missing it.
+6. Upload to TestFlight, test on a real device (iOS 17.4+, ideally also the latest iOS), then submit.
 
-- No data leaves the device
-- No analytics SDK embedded
-- App Group shared container: used only for extension ↔ main app communication
-- All FocusConfig stored in device UserDefaults
+## App Review notes
 
-## Contributing
+- Describe the reel budget as **time-based (≈15 s per reel)**. Never claim the iOS app counts reels (Guideline 2.3).
+- Self-management only. No parent/child or family wording while the app uses `.individual` authorization.
+- Shields only. The app never hides apps (`blockedApplications`) or uses `denyAppRemoval`.
+- No third-party logos in the icon, screenshots or UI. Mentioning app names descriptively in the description is fine.
+- All blocking stays free (Guideline 4.10 forbids charging for Screen Time capabilities).
+- The app doesn't use the iOS 26.4 "App and Website Usage" data access (`approvedWithDataAccess`). `DeviceActivityData` appears only inside the report extension, where Apple's API requires it.
 
-See [CONTRIBUTING.md](../../CONTRIBUTING.md) at the repo root.
+## Known limitations / TODO
 
-iOS-specific contribution areas:
-- Improve reel count heuristic (network heuristics, app-specific timing profiles)
-- Family/parental mode (remote management via iCloud-synced config)
-- Widget extension (home screen reel counter display)
-- Shortcuts integration (Siri: "Start focus session")
+- A cooldown ends when iOS starts the `cooldownEnd` window, which can be a minute or two late. If the phone is off at that moment, the app lifts the shield the next time it opens (`BudgetEngine.reconcile`).
+- Changing settings restarts the budget count from zero, and turning the reel budget off ends a running cooldown. There's no PIN lock yet (Android has one).
+- iOS 26 sometimes fires a threshold right after monitoring starts. Budget events within 60 s of arming are ignored, and timestamps are recorded in the App Group (`event.*` keys).
+- Planned: Safari Web Extension (v1.1) that hides Shorts/Reels on the mobile websites, so long-form stays usable during a cooldown; 7-day report; widget.

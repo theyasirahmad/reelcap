@@ -1,64 +1,143 @@
-# FocusGuard — Social Media Blocker for Android
+# FocusGuard 🛡️
 
-A powerful Android app that blocks social media apps (Facebook, Instagram, TikTok, Snapchat, and more) once daily usage exceeds a configurable limit (default: 30 minutes).
+**Break the doom scroll loop.** FocusGuard blocks social media when you've hit your daily time limit — and counts individual reels so you can set a scroll quota, not just a timer.
 
-## Two Variants
+> Open source · Android + iOS · No account required · All data stays on your device
 
-### `playstore/` — Play Store Edition
-- Uses **UsageStatsManager** (foreground polling every 900ms) for app detection
-- **On-device VPN DNS proxy** blocks social media at the network layer (no data leaves the device)
-- **Full-screen overlay** locks blocked apps with optional PIN protection
-- **WorkManager watchdog** + **BootReceiver** for service resilience
-- Compliant with Google Play Store policies
+---
 
-### `sideload/` — Personal / Sideload Edition
-Everything in the Play Store variant, plus:
-- **Device Admin** — requires 4-5 screen navigation to deactivate before uninstall (friction-based anti-bypass)
-- **AccessibilityService** — second detection layer for instant reaction to window state changes
-- Stronger than Android's built-in Digital Wellbeing/Screen Time
+## Why FocusGuard?
 
-## Architecture
+The average person checks their phone 205 times a day and spends 5+ hours on it. 51% of Gen Z report doom scrolling regularly. Every existing app limits by time — but time is the wrong unit. You can burn 100 reels in 25 minutes without noticing.
 
-| Layer | Mechanism |
-|-------|-----------|
-| App detection | `UsageStatsManager` poll (900ms) + `AccessibilityService` (sideload) |
-| Network block | `VpnService` DNS proxy — NXDOMAIN for blocked domains |
-| UI lock | `SYSTEM_ALERT_WINDOW` full-screen overlay activity |
-| Data | Room database — daily usage, blocked apps, config, domains |
-| DI | Hilt |
-| UI | Jetpack Compose |
-| Resilience | WorkManager 15-min watchdog + BootReceiver |
-| Anti-bypass | `SystemClock.elapsedRealtime()` delta (clock-manipulation proof) |
+FocusGuard counts the reels. When you hit 100 (configurable), a cooldown kicks in. You can still use long-form content, messages, maps — just not the feed.
 
-## Setup
+→ Full background: [docs/PRODUCT_BACKGROUND.md](docs/PRODUCT_BACKGROUND.md)
 
-1. Clone the repo
-2. Open `playstore/` or `sideload/` in Android Studio
-3. Grant required permissions on first launch:
-   - **Usage Access** (required)
-   - **Overlay** (required)
-   - **Notifications** (required, Android 13+)
-   - **VPN** (optional — enables browser-level blocking)
+---
 
-## Default Blocked Apps
+## Features
 
-Facebook, Instagram, TikTok, Snapchat, Twitter/X, YouTube Shorts, Pinterest, Reddit, LinkedIn, BeReal, Telegram, WhatsApp
+| Feature | Android (Play Store) | Android (Sideload) | iOS |
+|---|---|---|---|
+| Daily time limit | ✅ | ✅ | ✅ |
+| Reel counter | ✅ | ✅ | Heuristic* |
+| App blocking | ✅ | ✅ (VPN+overlay) | ✅ (Screen Time) |
+| Feed blocking, DMs allowed | ❌ | ✅ | ❌ |
+| PIN protection | ✅ | ✅ | ✅ |
+| Clock-cheat resistant | ✅ | ✅ | N/A |
+| No account required | ✅ | ✅ | ✅ |
+| No data leaves device | ✅ | ✅ | ✅ |
 
-> All domains and package names are configurable in Settings.
+*iOS cannot count exact reels due to Screen Time API limitations. Time ÷ 15s/reel is used as an estimate. See [ios/README.md](ios/README.md).
 
-## Key Features
+---
 
-- 🛡️ Pool mode: shared 30-min limit across all blocked apps
-- ⏱️ 5-minute grace period (counted toward usage)
-- 🔑 PIN protection to disable blocker from lock screen
-- 📊 Dashboard with circular progress ring and per-app bar chart
-- 🌐 VPN DNS blocking covers both native apps and browsers
-- 🔄 Persistent across reboots and app updates
+## Platforms
 
-## Package
+### Android
+Two variants ship side-by-side:
 
-`dev.yasir.focusguard`
+**`playstore/`** — Uses `UsageStatsManager` + foreground service. Play Store compatible.
+
+**`sideload/`** — Adds on-device VPN DNS proxy, full-screen overlay, AccessibilityService reel counter, Device Admin lock. For personal use.
+
+```
+Minimum SDK: 23 (Android 6)
+Target SDK: 35
+Package: com.vertus.focusguard (Play) / dev.yasir.focusguard (sideload)
+```
+
+**Quick start:**
+```bash
+git clone https://github.com/theyasirahmad/block-social-media
+cd block-social-media/sideload
+./gradlew assembleDebug
+```
+
+### iOS
+Uses Apple's Screen Time API (`FamilyControls` + `ManagedSettings` + `DeviceActivity`).
+
+```
+Minimum iOS: 16.0
+Xcode: 15+
+Requires FamilyControls entitlement from Apple (see docs/STORE_SUBMISSION.md)
+```
+
+**Quick start:**
+```
+1. Open ios/FocusGuard/FocusGuard.xcodeproj in Xcode
+2. Set your Team in Signing & Capabilities
+3. Add "Family Controls" capability
+4. Build & run on a real device (Screen Time API does not work in Simulator)
+```
+
+→ Full iOS guide: [ios/README.md](ios/README.md)
+
+---
+
+## Supported Apps
+
+Reels / short-form content is blocked on:
+
+- **TikTok** — full feed
+- **Instagram** — Reels tab + main feed
+- **YouTube** — Shorts tab (long-form videos still play)
+- **Facebook** — Reels + main feed
+- **Snapchat** — Discover / Spotlight
+- **Reddit** — video feed
+
+Long-form content, messaging, navigation apps remain unaffected during cooldown.
+
+---
+
+## Documentation
+
+| Document | Description |
+|---|---|
+| [docs/PRODUCT_BACKGROUND.md](docs/PRODUCT_BACKGROUND.md) | Why doom scrolling is a design problem, not a willpower problem |
+| [docs/COMPETITIVE_ANALYSIS.md](docs/COMPETITIVE_ANALYSIS.md) | How FocusGuard differs from Opal, Freedom, ScreenZen, Forest and others |
+| [docs/MONETIZATION.md](docs/MONETIZATION.md) | Planned freemium model, pricing research, what will stay free forever |
+| [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md) | Step-by-step checklists for Play Store and App Store submission |
+| [ROADMAP.md](ROADMAP.md) | Planned phases: reel counter → iOS → cross-device sync → family mode |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute code, issues, translations |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting policy and known limitations |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each release |
+
+---
+
+## Contributing
+
+FocusGuard is open to contributions of all kinds — bug fixes, new platform detection patterns, translations, design feedback.
+
+**High-priority areas:**
+- Detecting reels in Facebook's Android native app (view ID patterns change frequently)
+- YouTube Shorts detection improvements (accessibility node IDs after app updates)
+- iOS SwiftUI design polish
+- Translations (the UI is English only right now)
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to get started. All contributors must follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+
+---
+
+## Privacy
+
+FocusGuard collects nothing. No analytics, no crash reporting, no account, no server.
+
+All usage data lives in your device's local Room database (Android) or UserDefaults (iOS). It is never transmitted anywhere.
+
+→ Full policy: [PRIVACY.md](PRIVACY.md)
+
+---
 
 ## License
 
-MIT
+[MIT License](LICENSE) — free to use, modify, and distribute.
+
+---
+
+## Status
+
+This project is in active development. The Android sideload variant is the most complete. iOS and the Play Store variant are in progress. 
+
+If you find it useful, ⭐ star the repo — it helps others find it.

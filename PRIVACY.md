@@ -1,90 +1,63 @@
 # Privacy Policy — FocusGuard
 
-**Last updated:** December 2026  
-**Author:** Yasir Ahmed ([@theyasirahmad](https://github.com/theyasirahmad))
+**Effective:** 14 December 2026 · Applies to FocusGuard for Android and iOS
+**Published version:** https://theyasirahmad.github.io/block-social-media/privacy/ (this file and that page must stay identical in meaning; edit both together)
 
----
+## The short version
 
-## Summary
+FocusGuard has no account, no analytics, no advertising and no server. Everything it records about your phone use is stored on your device and is never sent to the developer or to anyone else.
 
-FocusGuard is an open source, privacy-first screen-time management tool. **All data stays on your device.** We collect nothing, transmit nothing, and store nothing outside your phone.
+## Who we are
 
----
+FocusGuard is a free, open-source app built and maintained by Yasir Ahmed, an independent software engineer. Source code: https://github.com/theyasirahmad/block-social-media
 
-## What FocusGuard Accesses
+## What FocusGuard stores on your device
 
-| Permission | Why | Leaves your device? |
-|---|---|---|
-| Usage Access | Know which apps are open and for how long | ❌ Never |
-| Overlay (SYSTEM_ALERT_WINDOW) | Show lock screen over blocked apps | ❌ Never |
-| VPN (Android) | On-device DNS proxy to block domains at network layer | ❌ Never |
-| Accessibility Service | Count reel/scroll events inside apps | ❌ Never |
-| Device Admin (sideload only) | Prevent easy uninstall | ❌ Never |
-| Notifications | Service status and usage alerts | ❌ Never |
-| Screen Time API (iOS) | App blocking and time limits | ❌ Never |
+- How long you used each app you chose to limit, per day
+- How many short videos (reels) you scrolled, per app, per day
+- Your settings: limits, cooldown length, the apps you selected, and a hashed version of your PIN if you set one
+- Whether a cooldown is running and when it ends
 
----
+This data stays in the app's private storage on your phone. Uninstalling the app deletes all of it.
 
-## Data We Store (On-Device Only)
+## What FocusGuard never collects
 
-- Daily usage per app (milliseconds)
-- Reel/scroll count per session
-- Blocked app list and domains
-- Configuration (time limits, PIN hash)
-- Cooldown state
+Your name, email, phone number, contacts, location, photos, messages, passwords, the text or images on your screen, what you watch, your browsing history, and advertising identifiers. FocusGuard contains no analytics, crash-reporting or advertising code.
 
-All data is stored in a local Room database (Android) / CoreData (iOS). **It is never uploaded, synced, or shared.**
+## Permissions and why they are needed
 
----
+### Android
 
-## Data We Do NOT Collect
+| Permission | What it is used for |
+|---|---|
+| Usage access | To see which app is open and for how long, so the daily limit can be enforced. |
+| Accessibility service | To recognize when a reel or feed screen is showing in the apps you selected, count each new reel, and take you back out during a cooldown. It looks only at the names of on-screen layout elements (for example, the type of video player). It does not read text you type or see, take screenshots, or record anything. It is active only in the apps on your FocusGuard list. |
+| Display over other apps | To show the limit and cooldown screens on top of a blocked app. |
+| Notifications | To warn you before a limit is reached and tell you when a cooldown starts and ends. |
+| Run at startup | To restart protection after your phone reboots. |
+| VPN (only if you turn on website blocking) | Creates a filter on your phone that refuses to look up the websites of the apps you blocked. Lookups for every other website are passed to a public DNS resolver, the same kind your phone normally uses. FocusGuard does not keep a record of the websites you visit, and none of your traffic goes to the developer. |
+| Device admin (GitHub/F-Droid build only) | Makes FocusGuard harder to uninstall in a weak moment. It does not lock, wipe or control your device. |
 
-- Personal information (name, email, age)
-- Location data
-- Browsing history or content of your apps
-- Contacts or messages
-- Advertising identifiers
+### iPhone
 
----
+FocusGuard uses Apple's Screen Time frameworks (Family Controls, Managed Settings and Device Activity). You choose the apps in Apple's own picker. Apple gives FocusGuard only anonymous tokens for those apps, not their names or your activity, and all limits are enforced by iOS on your device. Usage charts are drawn by an Apple-sandboxed extension that cannot send data off your phone.
 
-## Analytics
+## Sharing
 
-FocusGuard contains **zero analytics, telemetry, or crash reporting SDKs** in the open source build. If a future premium version adds optional crash reporting, it will be opt-in and clearly disclosed.
-
----
-
-## VPN Notice (Android)
-
-The VPN permission is used to create an **on-device DNS proxy only**. It does not route your traffic through any external server. No data leaves your device. This is equivalent to a local ad-blocker — only DNS queries for blocked domains are intercepted and answered with NXDOMAIN.
-
----
-
-## Accessibility Service Notice (Android)
-
-The Accessibility Service monitors window state changes and scroll events to count reels and detect foreground app switches. It does **not** read screen content, capture text, or record anything. It only counts gesture events.
-
----
-
-## Screen Time API Notice (iOS)
-
-FocusGuard uses Apple's FamilyControls / ManagedSettings / DeviceActivity frameworks. All enforcement happens through Apple's on-device system. No data is transmitted to us.
-
----
+FocusGuard does not sell, rent or share any data, because it has none outside your device. If you report a bug on GitHub, only what you choose to write in the report is shared, and it's public.
 
 ## Children
 
-FocusGuard does not knowingly collect data from children. Parents may use it to manage children's screen time, but no data about the child is transmitted to us.
+FocusGuard is meant for teenagers and adults managing their own screen time. It is not directed at children under 13 and does not knowingly collect information from anyone.
 
----
+## Your choices
+
+You can turn off any permission in your phone's settings at any time, and clear FocusGuard's data from your phone's app settings or by uninstalling it. Because the developer holds no data about you, there is nothing to request, export or delete on our side.
 
 ## Changes
 
-This policy may be updated. Changes are posted in this file on GitHub. Continued use after a change means acceptance of the new terms.
-
----
+If this policy changes, the new version is posted with a new effective date. The full history is public in this repository.
 
 ## Contact
 
-Yasir Ahmed  
-GitHub: https://github.com/theyasirahmad  
-Issues: https://github.com/theyasirahmad/block-social-media/issues
+Open an issue at https://github.com/theyasirahmad/block-social-media/issues, or report something sensitive privately through a GitHub security advisory: https://github.com/theyasirahmad/block-social-media/security/advisories/new

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support — FocusGuard</title>
+  <meta name="description" content="Help with FocusGuard: setup, permissions, reel counting and cooldowns on Android and iPhone.">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">FocusGuard</a>
+    <nav><a href="../privacy/">Privacy</a><a href="./">Support</a><a href="https://github.com/theyasirahmad/block-social-media">GitHub</a></nav>
+  </header>
+  <main>
+    <h1>Support</h1>
+    <p class="lede">Something not working? Check the answers below. If they don't help, <a href="https://github.com/theyasirahmad/block-social-media/issues/new/choose">open an issue on GitHub</a> and include your phone model, OS version and FocusGuard version (Settings → About).</p>
+
+    <h2>Android</h2>
+    <h3>Reels aren't being counted</h3>
+    <p>Open FocusGuard and check that the accessibility service is on (Settings → Accessibility → FocusGuard). Some phones (Xiaomi, Oppo, Vivo, Huawei, Samsung) stop background apps to save battery. Set FocusGuard's battery use to "Unrestricted". If an app updated recently and counting stopped, its screen names may have changed. Please report it with the "App signature update" form on GitHub.</p>
+    <h3>The daily limit isn't enforced</h3>
+    <p>FocusGuard needs Usage access and permission to display over other apps. The setup screen in the app shows which one is missing.</p>
+    <h3>Website blocking stopped working</h3>
+    <p>Android allows only one VPN at a time. If you turn on another VPN, FocusGuard's website filter turns off. Turn FocusGuard's filter back on in its settings.</p>
+
+    <h2>iPhone</h2>
+    <h3>Why does iPhone block the whole app instead of just Reels?</h3>
+    <p>Apple's Screen Time system lets apps pause whole apps or websites, but not a single tab or screen inside another app. FocusGuard estimates reels from the time you spend in your short-video apps (by default, 15 seconds per reel) and pauses those apps during a cooldown.</p>
+    <h3>Why is the shortest cooldown 15 minutes?</h3>
+    <p>iOS checks Screen Time schedules in 15-minute steps at minimum, so shorter cooldowns aren't possible.</p>
+    <h3>FocusGuard can't see my apps</h3>
+    <p>Allow Screen Time access when FocusGuard asks. You can check it later in Settings → Screen Time → Apps with Screen Time Access.</p>
+
+    <h2>Contribute</h2>
+    <p>FocusGuard is open source under the MIT license. See the <a href="https://github.com/theyasirahmad/block-social-media/blob/main/CONTRIBUTING.md">contribution guide</a> to report a bug, suggest a feature, or update the community list of reel-screen signatures.</p>
+  </main>
+  <footer>
+    © 2026 Yasir Ahmed · MIT License · <a href="../">Home</a> · <a href="../privacy/">Privacy</a>
+  </footer>
+</body>
+</html>

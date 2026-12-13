@@ -1,0 +1,52 @@
+:root {
+  --bg: #ffffff;
+  --fg: #0a0a0f;
+  --muted: #5b5f6b;
+  --line: #e7e8ec;
+  --accent: #6d28d9;
+  --card: #f7f7f9;
+  --max: 720px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0b10;
+    --fg: #f2f2f5;
+    --muted: #9a9eab;
+    --line: #23242c;
+    --accent: #a78bfa;
+    --card: #15161d;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+header, main, footer { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+header { padding-top: 28px; display: flex; justify-content: space-between; align-items: center; }
+header a.brand { font-weight: 650; letter-spacing: -0.01em; color: var(--fg); text-decoration: none; }
+nav a { color: var(--muted); text-decoration: none; margin-left: 18px; font-size: 15px; }
+nav a:hover { color: var(--fg); }
+main { padding-top: 48px; padding-bottom: 64px; }
+h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 12px; }
+h2 { font-size: 22px; letter-spacing: -0.01em; margin: 40px 0 8px; }
+h3 { font-size: 17px; margin: 24px 0 4px; }
+p, li { color: var(--fg); }
+.lede { font-size: 20px; color: var(--muted); margin: 0 0 32px; }
+.meta { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+a { color: var(--accent); }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 16px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 24px 0; }
+.grid .card { margin: 0; }
+.card strong { display: block; margin-bottom: 4px; }
+.card span { color: var(--muted); font-size: 15px; }
+.btn { display: inline-block; background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 15px; margin-right: 8px; }
+.btn.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); padding-top: 20px; padding-bottom: 40px; color: var(--muted); font-size: 14px; }
+footer a { color: var(--muted); }

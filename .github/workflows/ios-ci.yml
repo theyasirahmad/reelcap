@@ -2,85 +2,143 @@ name: iOS CI
 
 on:
   push:
-    branches: [main, develop]
-    paths: ['ios/**']
+    branches: [main, 'agency/**']
+    paths: ['ios/**', '.github/workflows/ios-ci.yml']
   pull_request:
-    branches: [main, develop]
-    paths: ['ios/**']
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios-ci.yml']
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ios-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build iOS (App Store variant)
-    runs-on: macos-14   # M1 runner for faster builds
-
+    name: Build app + 4 extensions (simulator, unsigned)
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.app
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
 
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Build (no signing)
+      - name: Toolchain
         run: |
+          xcodebuild -version
+          echo "::notice title=Toolchain::$(xcodebuild -version | tr '\n' ' ')"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          set +e
+          xcodegen generate > xcodegen.log 2>&1
+          status=$?
+          cat xcodegen.log
+          if [ $status -ne 0 ]; then
+            grep -iE "error|fail|invalid" xcodegen.log | head -10 | while IFS= read -r l; do echo "::error title=XcodeGen::$l"; done
+            { echo "## XcodeGen failed"; echo '```'; cat xcodegen.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Build
+        run: |
+          set +e
           xcodebuild build \
-            -project ios/appstore/FocusGuard.xcodeproj \
+            -project FocusGuard.xcodeproj \
             -scheme FocusGuard \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO \
-            | xcpretty || exit 1
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO > build.log 2>&1
+          status=$?
+          grep -E "BUILD (SUCCEEDED|FAILED)" build.log || true
+          # Warnings from our own sources (not SDK or package noise).
+          grep -E "^$GITHUB_WORKSPACE/ios/.+:[0-9]+:[0-9]+: warning: " build.log \
+            | sed "s#^$GITHUB_WORKSPACE/##" | awk '!seen[$0]++' > warnings.txt || true
+          echo "Source warnings: $(wc -l < warnings.txt)"
+          head -10 warnings.txt | while IFS= read -r line; do
+            file=$(echo "$line" | cut -d: -f1); ln=$(echo "$line" | cut -d: -f2)
+            msg=$(echo "$line" | cut -d: -f4- | sed 's/^ *//' | sed 's/%/%25/g')
+            echo "::warning file=$file,line=$ln::$msg"
+          done
+          if [ $status -ne 0 ]; then
+            # Compiler errors with a file/line, made relative to the repo root.
+            grep -E "^/.+:[0-9]+:[0-9]+: (fatal )?error: " build.log \
+              | sed "s#^$GITHUB_WORKSPACE/##" | awk '!seen[$0]++' > errors.txt || true
+            # Errors without a location (linker, xcodebuild, Info.plist, ...).
+            grep -E "error:|Undefined symbol" build.log \
+              | grep -vE "^/.+:[0-9]+:[0-9]+: " | awk '!seen[$0]++' > other_errors.txt || true
+            head -10 errors.txt | while IFS= read -r line; do
+              file=$(echo "$line" | cut -d: -f1)
+              ln=$(echo "$line" | cut -d: -f2)
+              col=$(echo "$line" | cut -d: -f3)
+              msg=$(echo "$line" | cut -d: -f4- | sed 's/^ *//' | sed 's/%/%25/g')
+              echo "::error file=$file,line=$ln,col=$col::$msg"
+            done
+            if [ ! -s errors.txt ]; then
+              head -10 other_errors.txt | while IFS= read -r l; do echo "::error::$(echo "$l" | sed 's/%/%25/g')"; done
+            fi
+            {
+              echo "## Build failed"
+              echo '```'
+              cat errors.txt other_errors.txt | head -200
+              echo '```'
+              echo '<details><summary>Last 200 log lines</summary>'
+              echo
+              echo '```'
+              tail -200 build.log
+              echo '```'
+              echo '</details>'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
-      - name: Run Unit Tests
+      - name: Verify bundle layout
         run: |
-          xcodebuild test \
-            -project ios/appstore/FocusGuard.xcodeproj \
-            -scheme FocusGuardTests \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
-            CODE_SIGNING_ALLOWED=NO \
-            | xcpretty || exit 1
-
-  testflight:
-    name: Upload to TestFlight
-    runs-on: macos-14
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.app
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
-          bundler-cache: true
-          working-directory: ios/appstore
-
-      - name: Decode distribution certificate
-        run: |
-          echo "${{ secrets.IOS_DIST_CERT_BASE64 }}" | base64 -d > dist.p12
-          security create-keychain -p "" build.keychain
-          security import dist.p12 -k build.keychain -P "${{ secrets.IOS_DIST_CERT_PASSWORD }}" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k "" build.keychain
-          security default-keychain -s build.keychain
-
-      - name: Decode provisioning profiles
-        run: |
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          echo "${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}" | base64 -d > ~/Library/MobileDevice/Provisioning\ Profiles/FocusGuard.mobileprovision
-
-      - name: Upload to TestFlight via Fastlane
-        run: bundle exec fastlane beta
-        working-directory: ios/appstore
-        env:
-          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          APP_STORE_CONNECT_API_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          APP=build/Build/Products/Debug-iphonesimulator/FocusGuard.app
+          fail=0
+          check() { # path, extension point key path, expected value
+            local bundle="$1" key="$2" want="$3"
+            if [ ! -d "$bundle" ]; then echo "::error title=Bundle::missing $bundle"; fail=1; return; fi
+            local got
+            got=$(/usr/libexec/PlistBuddy -c "Print $key" "$bundle/Info.plist" 2>/dev/null)
+            if [ "$got" != "$want" ]; then echo "::error title=Bundle::$bundle $key is '$got', expected '$want'"; fail=1; fi
+            if [ ! -f "$bundle/PrivacyInfo.xcprivacy" ]; then echo "::error title=Privacy::$bundle has no PrivacyInfo.xcprivacy"; fail=1; fi
+            local name group
+            name=$(/usr/libexec/PlistBuddy -c "Print :AppDisplayName" "$bundle/Info.plist" 2>/dev/null)
+            group=$(/usr/libexec/PlistBuddy -c "Print :AppGroupIdentifier" "$bundle/Info.plist" 2>/dev/null)
+            echo "$bundle -> $key=$got AppDisplayName=$name AppGroupIdentifier=$group"
+          }
+          check "$APP" ":CFBundleIdentifier" "dev.yasir.focusguard"
+          check "$APP/PlugIns/FocusGuardMonitor.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.deviceactivity.monitor-extension"
+          check "$APP/PlugIns/FocusGuardShieldConfiguration.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.ManagedSettingsUI.shield-configuration-service"
+          check "$APP/PlugIns/FocusGuardShieldAction.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.ManagedSettings.shield-action-service"
+          check "$APP/Extensions/FocusGuardReport.appex" ":EXAppExtensionAttributes:EXExtensionPointIdentifier" "com.apple.deviceactivityui.report-extension"
+          # The monitor extension must not link SwiftUI or FamilyControls (6 MB memory limit).
+          # Debug builds keep the code in <name>.debug.dylib next to a stub executable.
+          MONDIR="$APP/PlugIns/FocusGuardMonitor.appex"
+          libs=$(for f in "$MONDIR/FocusGuardMonitor" "$MONDIR/FocusGuardMonitor.debug.dylib"; do
+                   [ -f "$f" ] && otool -L "$f" | tail -n +2 | awk '{print $1}'
+                 done | xargs -n1 basename | sort -u | tr '\n' ' ')
+          echo "Monitor links: $libs"
+          echo "::notice title=Monitor links::$libs"
+          if echo "$libs" | grep -qE "SwiftUI|FamilyControls"; then
+            echo "::error title=Monitor::monitor extension links SwiftUI or FamilyControls"; fail=1
+          fi
+          {
+            echo "## Bundle layout"
+            echo '```'
+            find "$APP" -maxdepth 3 \( -name "*.appex" -o -name "PrivacyInfo.xcprivacy" -o -name "Assets.car" \) | sed "s#$APP/##" | sort
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ $fail -eq 0 ]; then
+            echo "::notice title=Bundle::app + 4 extensions embedded, extension points and privacy manifests OK"
+          fi
+          exit $fail

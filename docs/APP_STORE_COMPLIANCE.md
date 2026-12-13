@@ -1,5 +1,7 @@
 # App Store Compliance — FocusGuard iOS
 
+> **Update 14 Dec 2026:** the app is now named **Reelcap**. IDs are `dev.yasir.reelcap` (iOS App Group `group.dev.yasir.reelcap`), and the site is https://theyasirahmad.github.io/reelcap/. The name analysis below is kept as the record of why "FocusGuard" was dropped.
+
 Researched December 14, 2026. App Review Guidelines last updated October 16, 2026. Sources are listed after each section. Forum threads are developer reports unless marked as Apple staff (DTS/WWDR).
 
 ---

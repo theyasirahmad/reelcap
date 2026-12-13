@@ -1,6 +1,6 @@
-# FocusGuard Marketing Strategy
+# Reelcap Marketing Strategy
 
-> This is a living document. It covers positioning, messaging, target personas, channel strategy, and launch approach. It assumes FocusGuard launches as a free open source app with an optional one-time premium upgrade.
+> This is a living document. It covers positioning, messaging, target personas, channel strategy, and launch approach. It assumes Reelcap launches as a free open source app with an optional one-time premium upgrade.
 
 ---
 
@@ -8,17 +8,17 @@
 
 ### The One-Line Pitch
 
-**"FocusGuard counts your reels — not just your minutes."**
+**"Reelcap counts your reels — not just your minutes."**
 
 ### Why This Positioning Works
 
 Every competing app (Opal, Freedom, ScreenZen, Forest) uses time as the unit of measurement. This is intuitive but wrong. The harm from doom scrolling comes from the reel loop itself — the variable reward from each swipe — not from minutes elapsed. You can sit with an app open and read long-form content for an hour. You can destroy your dopamine baseline in 25 minutes of fast scrolling.
 
-FocusGuard is the first app that counts the scroll, not the clock. This is a defensible positioning gap that is also genuinely true.
+Reelcap is the first app that counts the scroll, not the clock. This is a defensible positioning gap that is also genuinely true.
 
 ### Positioning Statement
 
-For people who want to break the doom scroll habit, FocusGuard is a phone control app that counts the individual reels they watch and enforces cooldowns when they've had enough — unlike time-limit apps, which are gamed by screen-time tricks and punish productive phone use alongside mindless scrolling.
+For people who want to break the doom scroll habit, Reelcap is a phone control app that counts the individual reels they watch and enforces cooldowns when they've had enough — unlike time-limit apps, which are gamed by screen-time tricks and punish productive phone use alongside mindless scrolling.
 
 ---
 
@@ -66,10 +66,10 @@ For people who want to break the doom scroll habit, FocusGuard is a phone contro
 ### Message Pillars
 
 **Pillar 1: Different unit of measurement**
-Time limits punish everything equally. Reel limits target the actual problem: the loop. FocusGuard lets you watch a 2-hour YouTube documentary and blocks you after 100 TikToks. Same app, opposite purpose, different treatment.
+Time limits punish everything equally. Reel limits target the actual problem: the loop. Reelcap lets you watch a 2-hour YouTube documentary and blocks you after 100 TikToks. Same app, opposite purpose, different treatment.
 
 **Pillar 2: Actually hard to bypass**
-Screen Time has a passcode your future self will disable. FocusGuard's PIN is SHA-256 hashed and optionally enforced by a Device Admin lock (Android sideload). The overlay cannot be dismissed without the PIN. We document the known bypass methods honestly — but we close them one by one.
+Screen Time has a passcode your future self will disable. Reelcap's PIN is SHA-256 hashed and optionally enforced by a Device Admin lock (Android sideload). The overlay cannot be dismissed without the PIN. We document the known bypass methods honestly — but we close them one by one.
 
 **Pillar 3: Open source = no dark patterns**
 You can read the entire codebase. It doesn't collect data. There's no server. It doesn't serve you ads for a premium subscription every time you open it. The community can audit and improve it.
@@ -96,7 +96,7 @@ The core product — reel counter, PIN, app blocking — is and will stay free. 
 
 *Reddit* — r/nosurf, r/digitalminimalism, r/productivity, r/androidapps, r/iosapps, r/opensourcesoftware. Post launch thread with screenshots showing the reel counter. Be upfront that it's open source and free. These communities respect technical honesty and distrust marketing language.
 
-*Hacker News* — "Show HN: FocusGuard – counts reels instead of minutes, Android + iOS, open source." The technical differentiation (AccessibilityService reel detection, DNS-level blocking on Android) plays well here.
+*Hacker News* — "Show HN: Reelcap – counts reels instead of minutes, Android + iOS, open source." The technical differentiation (AccessibilityService reel detection, DNS-level blocking on Android) plays well here.
 
 *ProductHunt* — Launch with maker commentary explaining the reel counter idea vs. time limits. Aim for top-5 of the day. Gather early reviews.
 
@@ -110,13 +110,13 @@ The core product — reel counter, PIN, app blocking — is and will stay free. 
 
 **Blog / GitHub Pages:**
 - "Why we count reels, not minutes" — explains the product philosophy, links to the doom scrolling research
-- "How Instagram's algorithm keeps you scrolling (and how to fight it)" — educational, SEO value, links to FocusGuard
-- "FocusGuard vs Opal vs Screen Time: an honest comparison" — the competitor gap analysis made public-facing
+- "How Instagram's algorithm keeps you scrolling (and how to fight it)" — educational, SEO value, links to Reelcap
+- "Reelcap vs Opal vs Screen Time: an honest comparison" — the competitor gap analysis made public-facing
 - "How the reel counter works (technical deep dive)" — developer audience, Hacker News bait
 
 **YouTube / TikTok (ironic but effective):**
 - 60-second demo showing reel counter hitting 100, cooldown activating
-- "I tried to bypass every phone app blocker" — test of Screen Time vs Opal vs FocusGuard
+- "I tried to bypass every phone app blocker" — test of Screen Time vs Opal vs Reelcap
 
 **Creator outreach:**
 - Cal Newport (Deep Work) — aligns with his philosophy exactly
@@ -149,7 +149,7 @@ screen time, app blocker, social media limit, doom scrolling, focus timer, digit
 phone addiction, mindful screen, reel counter, focus mode, distraction blocker, parental controls, family screen time
 
 ### Android Keywords
-app usage limit, social media blocker, focus guard, screen time limit, block apps, digital detox, phone addiction app, instagram timer
+app usage limit, social media blocker, reel limit, screen time limit, block apps, digital detox, phone addiction app, instagram timer
 
 ### Screenshots Priority (iOS)
 1. Dashboard showing reel counter at 87/100 with progress ring
@@ -208,7 +208,7 @@ app usage limit, social media blocker, focus guard, screen time limit, block app
 - Keyword rankings for target terms
 
 **Community channels:**
-- Reddit upvotes / comments on FocusGuard posts
+- Reddit upvotes / comments on Reelcap posts
 - Organic mentions on Twitter/X
 
 ---

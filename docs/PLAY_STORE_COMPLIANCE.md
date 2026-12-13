@@ -1,5 +1,7 @@
 # Google Play Compliance Review — FocusGuard (Android)
 
+> **Update 14 Dec 2026:** the app is now named **Reelcap**. IDs are `dev.yasir.reelcap` (iOS App Group `group.dev.yasir.reelcap`), and the site is https://theyasirahmad.github.io/reelcap/. The name analysis below is kept as the record of why "FocusGuard" was dropped.
+
 Researched 13–14 Dec 2026 against Google's live Play Console Help and developer.android.com pages. Each verdict cites its source. Items marked *(not re-verified)* come from Android platform docs I could not re-fetch in this pass, so confirm them in the build.
 
 ---

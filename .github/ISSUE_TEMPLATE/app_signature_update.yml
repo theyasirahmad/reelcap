@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        FocusGuard's reel detection relies on **community-maintained class names and view IDs** in `shared/blocked-signatures/app-signatures.json`.
+        Reelcap's reel detection relies on **community-maintained class names and view IDs** in `shared/blocked-signatures/app-signatures.json`.
 
         When an app updates and reel detection breaks, please submit the updated signatures here. See [REEL_DETECTION.md](../../docs/REEL_DETECTION.md) and the schema in `shared/config-schema/app-signatures.schema.json` for guidance.
 

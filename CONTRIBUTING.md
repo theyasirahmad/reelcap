@@ -1,6 +1,6 @@
-# Contributing to FocusGuard
+# Contributing to Reelcap
 
-First off — thank you! FocusGuard is a community project built for people who want to reclaim their attention. Every contribution matters.
+First off — thank you! Reelcap is a community project built for people who want to reclaim their attention. Every contribution matters.
 
 ---
 
@@ -40,11 +40,11 @@ Look for issues tagged `good first issue` — these are scoped, well-defined, an
 ## Project Structure
 
 ```
-focusguard/
+reelcap/
 ├── android/
 │   ├── playstore/          ← Play Store build (accessibility optional)
 │   │   └── app/src/main/
-│   │       ├── java/dev/yasir/focusguard/
+│   │       ├── java/dev/yasir/reelcap/
 │   │       │   ├── data/       (Room DB, Repository)
 │   │       │   ├── di/         (Hilt modules)
 │   │       │   ├── service/    (UsageMonitor, VPN, Watchdog, Boot)
@@ -85,16 +85,16 @@ focusguard/
 - Android SDK 35, minimum SDK 26
 
 ```bash
-git clone https://github.com/theyasirahmad/block-social-media.git
-cd block-social-media/android/playstore
+git clone https://github.com/theyasirahmad/reelcap.git
+cd reelcap/android/playstore
 # Open in Android Studio or:
 ./gradlew assembleDebug
 ```
 
 **Permissions to grant manually during development:**
-1. Settings → Apps → FocusGuard → Usage Access → enable
-2. Settings → Apps → FocusGuard → Display over other apps → enable
-3. For sideload: Settings → Accessibility → FocusGuard → enable
+1. Settings → Apps → Reelcap → Usage Access → enable
+2. Settings → Apps → Reelcap → Display over other apps → enable
+3. For sideload: Settings → Accessibility → Reelcap → enable
 
 ### iOS
 
@@ -105,8 +105,8 @@ cd block-social-media/android/playstore
 - Apple Developer account (free works for simulator; $99/yr for device + App Store)
 
 ```bash
-cd block-social-media/ios/appstore
-open FocusGuard.xcodeproj
+cd reelcap/ios/appstore
+open Reelcap.xcodeproj
 ```
 
 **Note:** The Screen Time API (`FamilyControls` entitlement) requires a **paid Apple Developer account** even for development on a device.

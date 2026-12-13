@@ -1,12 +1,12 @@
 name: Feature Request
-description: Suggest a new feature or improvement for FocusGuard
+description: Suggest a new feature or improvement for Reelcap
 title: "[Feature]: "
 labels: ["enhancement", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping make FocusGuard better. Please describe your idea clearly — the more context you give, the better we can evaluate it.
+        Thanks for helping make Reelcap better. Please describe your idea clearly — the more context you give, the better we can evaluate it.
 
   - type: dropdown
     id: platform

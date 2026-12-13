@@ -14,7 +14,7 @@
 
 Report vulnerabilities privately via one of these methods:
 
-**GitHub Private Security Advisories**: Go to [Security → Advisories → New draft](https://github.com/theyasirahmad/block-social-media/security/advisories/new) in this repo.
+**GitHub Private Security Advisories**: Go to [Security → Advisories → New draft](https://github.com/theyasirahmad/reelcap/security/advisories/new) in this repo.
 
 ### What to include
 
@@ -33,7 +33,7 @@ Report vulnerabilities privately via one of these methods:
 
 ## Security Design Principles
 
-FocusGuard is designed with the following security properties:
+Reelcap is designed with the following security properties:
 
 ### On-Device Only
 - No data is transmitted to external servers in the open source build
@@ -65,7 +65,7 @@ FocusGuard is designed with the following security properties:
 ## Known Limitations
 
 - **PIN bypass (sideload variant):** A technically sophisticated user can bypass the PIN by clearing app data via ADB or the Settings app. This is a known limitation of Android's security model — there is no way to prevent Settings-level access without Device Owner (enterprise MDM) mode.
-- **iOS cooldown bypass:** A user can toggle off Screen Time in iOS Settings using their own Apple ID. FocusGuard's iOS variant does not have bypass-resistant enforcement at the same level as Android's Device Admin / Device Policy Manager.
+- **iOS cooldown bypass:** A user can toggle off Screen Time in iOS Settings using their own Apple ID. Reelcap's iOS variant does not have bypass-resistant enforcement at the same level as Android's Device Admin / Device Policy Manager.
 - **VPN can be disabled:** Android allows the user to revoke VPN permission from Settings. The UsageStats overlay provides a secondary enforcement layer.
 
 These limitations are documented in [docs/PRODUCT_BACKGROUND.md](docs/PRODUCT_BACKGROUND.md). They are not vulnerabilities — they are inherent platform constraints.
@@ -85,4 +85,4 @@ Out of scope:
 
 ---
 
-*This policy applies to the open source FocusGuard codebase at [github.com/theyasirahmad/block-social-media](https://github.com/theyasirahmad/block-social-media).*
+*This policy applies to the open source Reelcap codebase at [github.com/theyasirahmad/reelcap](https://github.com/theyasirahmad/reelcap).*

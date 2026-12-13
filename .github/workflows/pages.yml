@@ -1,7 +1,7 @@
 name: Website (GitHub Pages)
 
 # Publishes site/ (landing page, privacy policy, support page) to
-# https://theyasirahmad.github.io/block-social-media/
+# https://theyasirahmad.github.io/reelcap/
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 
 on:

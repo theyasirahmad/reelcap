@@ -1,12 +1,12 @@
 # Reel Detection — How It Works
 
-FocusGuard counts short-form video swipes (reels, shorts, spotlight) across each supported app. When you've seen 100 reels (configurable), the feed and reel sections are paused for a cooldown period—while long-form content remains accessible.
+Reelcap counts short-form video swipes (reels, shorts, spotlight) across each supported app. When you've seen 100 reels (configurable), the feed and reel sections are paused for a cooldown period—while long-form content remains accessible.
 
 ---
 
 ## Android — Exact Swipe Counting
 
-Android's `AccessibilityService` fires event callbacks for every UI interaction in every app. FocusGuard listens for the specific events each platform emits on a reel swipe.
+Android's `AccessibilityService` fires event callbacks for every UI interaction in every app. Reelcap listens for the specific events each platform emits on a reel swipe.
 
 ### Per-App Detection
 
@@ -71,7 +71,7 @@ Scroll events only increment the reel counter when `currentContext == REELS`.
 
 ### Community-Maintained Signatures
 
-App class names change with every major app update. FocusGuard ships a JSON file of known-good signatures:
+App class names change with every major app update. Reelcap ships a JSON file of known-good signatures:
 
 **`shared/blocked-signatures/app-signatures.json`**
 
@@ -85,13 +85,13 @@ When reel detection breaks after an app update:
 
 ## iOS — Time-Based Estimation (App Store)
 
-iOS provides no API to detect individual swipes in third-party apps. FocusGuard uses **time-based estimation**:
+iOS provides no API to detect individual swipes in third-party apps. Reelcap uses **time-based estimation**:
 
 | Average reel watch time | Reel estimate formula |
 |---|---|
 | ~15–20 seconds per reel | 25 minutes in a reel app ≈ 100 reels |
 
-`DeviceActivityEvent` is configured with a threshold of `reelLimitCount × averageReelDurationSeconds`. When the threshold is crossed, `DeviceActivityMonitor` fires and FocusGuard applies shields.
+`DeviceActivityEvent` is configured with a threshold of `reelLimitCount × averageReelDurationSeconds`. When the threshold is crossed, `DeviceActivityMonitor` fires and Reelcap applies shields.
 
 The UI surfaces this as: **"~100 reels estimated"** to be transparent about the approximation.
 

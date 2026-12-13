@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to FocusGuard will be documented here.
+All notable changes to Reelcap will be documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -43,5 +43,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and
 - GitHub Actions CI: Android build validation, iOS build validation, signature verification
 - Bug report and feature request issue templates
 
-[Unreleased]: https://github.com/theyasirahmad/block-social-media/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/theyasirahmad/block-social-media/releases/tag/v0.1.0
+[Unreleased]: https://github.com/theyasirahmad/reelcap/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/theyasirahmad/reelcap/releases/tag/v0.1.0

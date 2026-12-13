@@ -1,4 +1,4 @@
-# FocusGuard — Monetization Strategy
+# Reelcap — Monetization Strategy
 
 *Last updated: December 2026 | Status: Pre-revenue. No payment implementation yet.*
 
@@ -6,7 +6,7 @@
 
 ## Philosophy
 
-FocusGuard is an open source project. The core will always be free. Any premium model must:
+Reelcap is an open source project. The core will always be free. Any premium model must:
 
 1. **Never degrade the free tier** — premium adds features; it does not lock existing ones behind a paywall.
 2. **Never conflict with user trust** — no ads, no analytics, no data collection.
@@ -40,7 +40,7 @@ Everything that solves the core problem:
 - Full Android support
 - Basic iOS support (Screen Time API)
 
-### Premium Tier — "FocusGuard Plus" (One-Time Purchase)
+### Premium Tier — "Reelcap Plus" (One-Time Purchase)
 Features that require additional infrastructure or development effort:
 
 | Feature | Rationale |
@@ -48,7 +48,7 @@ Features that require additional infrastructure or development effort:
 | **Family / Parental Mode** | Multi-device config, remote management via shared PIN — requires backend relay for sync (privacy-preserving, E2E encrypted) |
 | **Hard Commit Mode** | Blocks all bypass routes for a configurable period (1–72 hours), including uninstalling the app — requires Device Admin + Device Policy |
 | **Custom Blocklist Packs** — curated domain + app packs by category | Community-maintained; premium gets verified, frequently updated packs |
-| **Cross-device Sync** | Encrypted sync of your FocusGuard config across Android + iOS — requires optional cloud backend |
+| **Cross-device Sync** | Encrypted sync of your Reelcap config across Android + iOS — requires optional cloud backend |
 | **Detailed Usage Analytics** | Per-app reel count history, weekly trends, longest streak data |
 | **Schedule Profiles** | "Work mode," "Evening mode," "Weekend mode" — auto-switching block schedules |
 | **Accountability Partner** | Weekly digest emailed to a trusted contact (opt-in, no data leaves device except the digest) |
@@ -61,7 +61,7 @@ Features that require additional infrastructure or development effort:
 | Freedom | $39.99/yr | Power users; medium retention |
 | Jomo | $4.99/mo ($60/yr) | High churn |
 | Forest | $3.99 one-time | Low ceiling |
-| **FocusGuard Plus (recommended)** | **$19.99 one-time** | Sweet spot — affordable, closes the decision loop |
+| **Reelcap Plus (recommended)** | **$19.99 one-time** | Sweet spot — affordable, closes the decision loop |
 
 **Research basis:**
 - Annual retention in this category: 44.1% (vs monthly 17.4%)
@@ -98,7 +98,7 @@ Before premium features are built:
 2. **Open Collective** — Better for community projects; transparent financials.
 3. **Ko-fi / Buy Me a Coffee** — Low friction for one-time donations.
 
-Frame: *"If FocusGuard saved you an hour a day, consider buying me a coffee."*
+Frame: *"If Reelcap saved you an hour a day, consider buying me a coffee."*
 
 ---
 
@@ -135,4 +135,4 @@ Frame: *"If FocusGuard saved you an hour a day, consider buying me a coffee."*
 
 ---
 
-*This document is part of the FocusGuard open source project: [github.com/theyasirahmad/block-social-media](https://github.com/theyasirahmad/block-social-media)*
+*This document is part of the Reelcap open source project: [github.com/theyasirahmad/reelcap](https://github.com/theyasirahmad/reelcap)*

@@ -1,6 +1,8 @@
 # Store Submission Guide
 
-This guide covers getting FocusGuard published to the Google Play Store and Apple App Store.
+> **Superseded:** the current, research-backed launch steps are in [LAUNCH_PLAN.md](LAUNCH_PLAN.md). This file is kept for reference.
+
+This guide covers getting Reelcap published to the Google Play Store and Apple App Store.
 
 ---
 
@@ -10,8 +12,8 @@ This guide covers getting FocusGuard published to the Google Play Store and Appl
 
 | Field | Value |
 |---|---|
-| Package ID | `dev.yasir.focusguard` |
-| App name | FocusGuard — Block Social Media |
+| Package ID | `dev.yasir.reelcap` |
+| App name | Reelcap — Block Social Media |
 | Short description | Block social media apps and count reels to end doom scrolling |
 | Category | Health & Fitness → Tools |
 | Content rating | Everyone |
@@ -76,8 +78,8 @@ The Play Store variant uses `UsageStatsManager` + `SYSTEM_ALERT_WINDOW` only.
 
 | Field | Value |
 |---|---|
-| Bundle ID | `dev.yasir.focusguard` |
-| App name | FocusGuard — Screen Time Control |
+| Bundle ID | `dev.yasir.reelcap` |
+| App name | Reelcap — Screen Time Control |
 | Subtitle | Block reels, reclaim your day |
 | Primary category | Health & Fitness |
 | Secondary category | Utilities |
@@ -93,7 +95,7 @@ Steps:
 1. Go to [developer.apple.com](https://developer.apple.com) → Account → Certificates, IDs & Profiles
 2. Select your App ID → Edit → Scroll to **Family Controls**
 3. Click **Request** and fill in the form:
-   - App name: FocusGuard
+   - App name: Reelcap
    - Purpose: Parental controls and self-regulation app to block social media apps using Screen Time API
    - Use case: `individual` (user controls their own device, not a parent controlling a child's device)
 4. Apple reviews in 1–5 business days
@@ -108,15 +110,15 @@ For `NEDNSProxyProvider`:
 
 ```
 Targets required:
-  FocusGuard               (main app)
-  FocusGuardMonitor        (DeviceActivity Monitor extension)
-  FocusGuardShield         (Shield Configuration extension)
-  FocusGuardShieldAction   (Shield Action extension)
-  FocusGuardDNS            (Network extension)
+  Reelcap               (main app)
+  ReelcapMonitor        (DeviceActivity Monitor extension)
+  ReelcapShield         (Shield Configuration extension)
+  ReelcapShieldAction   (Shield Action extension)
+  ReelcapDNS            (Network extension)
 ```
 
 All targets must be in the same Xcode project and share the App Group:
-`group.dev.yasir.focusguard`
+`group.dev.yasir.reelcap`
 
 ### Required Assets
 
@@ -168,7 +170,7 @@ Before App Store submission, distribute via TestFlight:
 - [ ] `CHANGELOG.md` updated
 - [ ] Git tag created: `git tag v1.0.0 && git push origin v1.0.0`
 - [ ] GitHub Release created with APK/IPA attached
-- [ ] Privacy Policy at `https://github.com/theyasirahmad/block-social-media/blob/main/PRIVACY.md` is current
+- [ ] Privacy Policy at `https://github.com/theyasirahmad/reelcap/blob/main/PRIVACY.md` is current
 
 ### Android Only
 

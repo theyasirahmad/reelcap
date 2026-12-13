@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-FocusGuard is a project about helping people spend less time doom scrolling and more time living. We want the project community to reflect that mission: intentional, constructive, and welcoming to everyone trying to contribute.
+Reelcap is a project about helping people spend less time doom scrolling and more time living. We want the project community to reflect that mission: intentional, constructive, and welcoming to everyone trying to contribute.
 
 We pledge to make participation in this project a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, gender identity and expression, level of experience, nationality, personal appearance, race, religion, or sexual identity and orientation.
 
@@ -33,11 +33,11 @@ Maintainers have the right and responsibility to remove, edit, or reject comment
 
 ## Scope
 
-This Code of Conduct applies within all project spaces, including GitHub issues, pull requests, discussions, and any community channels (Discord, Reddit, etc.) operated under the FocusGuard name. It also applies when an individual is representing the project in public spaces.
+This Code of Conduct applies within all project spaces, including GitHub issues, pull requests, discussions, and any community channels (Discord, Reddit, etc.) operated under the Reelcap name. It also applies when an individual is representing the project in public spaces.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported by contacting the maintainer privately through a [GitHub Security Advisory](https://github.com/theyasirahmad/block-social-media/security/advisories/new) (choose it even for non-security reports so the message stays private) or by opening an issue if the matter is not sensitive. All complaints will be reviewed and investigated promptly and fairly. The project team is obligated to maintain confidentiality with regard to the reporter of an incident.
+Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported by contacting the maintainer privately through a [GitHub Security Advisory](https://github.com/theyasirahmad/reelcap/security/advisories/new) (choose it even for non-security reports so the message stays private) or by opening an issue if the matter is not sensitive. All complaints will be reviewed and investigated promptly and fairly. The project team is obligated to maintain confidentiality with regard to the reporter of an incident.
 
 **Enforcement guidelines:**
 

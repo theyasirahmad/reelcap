@@ -1,4 +1,4 @@
-# FocusGuard — Product Background
+# Reelcap — Product Background
 
 > *"You are not weak for doom scrolling. You are human. The apps are designed by the world's best behavioural engineers to exploit that."*
 
@@ -40,27 +40,27 @@ Third-party apps like Freedom, Opal, and ScreenZen improve on this, but:
 
 ## The Solution: Scroll-Aware Blocking
 
-FocusGuard introduces **reel counting** as a first-class metric.
+Reelcap introduces **reel counting** as a first-class metric.
 
-Instead of "you've used Instagram for 30 minutes," FocusGuard says "you've scrolled 100 reels — take a break."
+Instead of "you've used Instagram for 30 minutes," Reelcap says "you've scrolled 100 reels — take a break."
 
 This matters because:
 - A user who watches a 20-minute video has made one intentional choice.
 - A user who scrolled 100 reels in 20 minutes made 100 micro-choices, mostly without intent.
 - The reel count is a better proxy for dopamine-loop engagement than time.
 
-### What FocusGuard Blocks
+### What Reelcap Blocks
 - Short-form video feeds: Instagram Reels, TikTok, YouTube Shorts, Facebook Reels, Snapchat Spotlight
 - Infinite scroll feeds: Instagram Home, Facebook News Feed, Twitter/X feed
 
-### What FocusGuard Allows (Cooldown Mode)
+### What Reelcap Allows (Cooldown Mode)
 - Direct Messages and Stories (social coordination, not passive consumption)
 - YouTube long-form videos (intentional content)
 - Search within apps (intentional navigation)
 - Notifications and profile views
 
 ### The Cooldown
-When the reel count limit is reached (default: 100 reels), FocusGuard activates a cooldown timer (default: 30 minutes). During cooldown:
+When the reel count limit is reached (default: 100 reels), Reelcap activates a cooldown timer (default: 30 minutes). During cooldown:
 - Feed and reel content is blocked
 - An overlay informs the user of the cooldown duration
 - The user can configure a PIN to prevent bypassing
@@ -68,7 +68,7 @@ When the reel count limit is reached (default: 100 reels), FocusGuard activates 
 
 ---
 
-## Who Is FocusGuard For?
+## Who Is Reelcap For?
 
 **Primary personas:**
 
@@ -93,7 +93,7 @@ Open source also enables:
 - Community-contributed block lists (new platforms, regional variants)
 - Translations
 - Platform-specific improvements (e.g. view ID detection for new Instagram builds)
-- Academic researchers to build on FocusGuard's reel-detection approach
+- Academic researchers to build on Reelcap's reel-detection approach
 
 ---
 
@@ -107,7 +107,7 @@ Open source also enables:
 
 **The Regret-But-Continue Pattern**: Studies show users report feeling worse after doom scrolling sessions than before but continue anyway — a hallmark of compulsive behaviour, not preference.
 
-FocusGuard does not shame users. It creates friction at the right moment: before the next reel loads, not after an hour has passed.
+Reelcap does not shame users. It creates friction at the right moment: before the next reel loads, not after an hour has passed.
 
 ---
 
@@ -123,7 +123,7 @@ FocusGuard does not shame users. It creates friction at the right moment: before
 
 ## Project History
 
-FocusGuard was started in December 2026 by Yasir Ahmed as a personal tool, then open sourced immediately. The initial Android version shipped with:
+Reelcap was started in December 2026 by Yasir Ahmed as a personal tool, then open sourced immediately. The initial Android version shipped with:
 - VPN-based domain blocking
 - UsageStats-based app time limits
 - Full-screen PIN-locked overlay
@@ -133,4 +133,4 @@ The reel counter and iOS version are in active development. Community contributi
 
 ---
 
-*This document is part of the FocusGuard open source project: [github.com/theyasirahmad/block-social-media](https://github.com/theyasirahmad/block-social-media)*
+*This document is part of the Reelcap open source project: [github.com/theyasirahmad/reelcap](https://github.com/theyasirahmad/reelcap)*

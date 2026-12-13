@@ -1,4 +1,4 @@
-# FocusGuard Roadmap
+# Reelcap Roadmap
 
 **Author:** Yasir Ahmed ([@theyasirahmad](https://github.com/theyasirahmad))  
 **Status:** Open Source, community-driven  
@@ -10,7 +10,7 @@
 
 > Block the scroll. Reclaim your time.
 
-The internet's most addictive interfaces — short-form video feeds — are engineered to trigger dopamine loops. FocusGuard gives users real control: not just app-level time limits, but **scroll-aware intelligence** that counts reels, enforces cooldowns, and allows genuinely productive content while blocking the addictive kind.
+The internet's most addictive interfaces — short-form video feeds — are engineered to trigger dopamine loops. Reelcap gives users real control: not just app-level time limits, but **scroll-aware intelligence** that counts reels, enforces cooldowns, and allows genuinely productive content while blocking the addictive kind.
 
 ---
 
@@ -34,7 +34,7 @@ The internet's most addictive interfaces — short-form video feeds — are engi
 - [x] WorkManager 15-min watchdog
 - [x] BootReceiver (auto-restart after reboot)
 - [x] Play Store variant + sideload variant (Device Admin + AccessibilityService)
-- [x] Open source repo published: github.com/theyasirahmad/block-social-media
+- [x] Open source repo published: github.com/theyasirahmad/reelcap
 
 ---
 
@@ -161,7 +161,7 @@ The core app stays free and open source forever. Premium adds:
 - [ ] **Widget** — today's reel count + cooldown status (Android/iOS home screen widget)
 - [ ] **Tasker plugin** (Android) — advanced automation for power users
 - [ ] **Apple Shortcuts** (iOS) — trigger focus modes via Shortcuts
-- [ ] **API** — allow third-party apps to integrate with FocusGuard rules
+- [ ] **API** — allow third-party apps to integrate with Reelcap rules
 
 **Target:** 2028
 
@@ -222,7 +222,7 @@ To keep focus:
 
 ## Get Involved
 
-- GitHub: https://github.com/theyasirahmad/block-social-media
-- Issues: https://github.com/theyasirahmad/block-social-media/issues
-- Discussions: https://github.com/theyasirahmad/block-social-media/discussions
+- GitHub: https://github.com/theyasirahmad/reelcap
+- Issues: https://github.com/theyasirahmad/reelcap/issues
+- Discussions: https://github.com/theyasirahmad/reelcap/discussions
 - Author: Yasir Ahmed — open source developer, senior software engineer

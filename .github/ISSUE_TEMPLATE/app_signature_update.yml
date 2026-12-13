@@ -1,0 +1,101 @@
+name: App Signature Update
+description: Submit updated accessibility class names / view IDs for reel detection in a supported app
+title: "[Signatures]: <AppName> v<version>"
+labels: ["signatures", "community-contribution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        FocusGuard's reel detection relies on **community-maintained class names and view IDs** in `shared/blocked-signatures/app-signatures.json`.
+
+        When an app updates and reel detection breaks, please submit the updated signatures here. See [REEL_DETECTION.md](../../docs/REEL_DETECTION.md) and the schema in `shared/config-schema/app-signatures.schema.json` for guidance.
+
+        **How to find signatures:**
+        - **Android**: Use `adb shell uiautomator dump` or Layout Inspector in Android Studio while the reel is playing.
+        - **iOS**: Use Accessibility Inspector (Xcode → Open Developer Tool → Accessibility Inspector).
+
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app?
+      options:
+        - TikTok
+        - Instagram
+        - Facebook
+        - YouTube (Shorts)
+        - Snapchat
+        - X / Twitter
+        - Pinterest
+        - Reddit
+        - Other (specify in notes)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - iOS
+        - Both
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version these signatures apply to
+      placeholder: e.g. TikTok 36.4.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: signatures
+    attributes:
+      label: New / updated signatures (JSON)
+      description: |
+        Paste the JSON block to merge into `app-signatures.json`. Must validate against the schema.
+        Include `packageName`, `appVersion`, `reelContainerClasses` or `reelContainerViewIds`, and `detectionMethod`.
+      render: json
+      placeholder: |
+        {
+          "packageName": "com.zhiliaoapp.musically",
+          "platform": "android",
+          "appVersion": "36.4.1",
+          "detectionMethod": "WINDOW_STATE_VERTICAL_SWIPE",
+          "reelContainerClasses": [
+            "com.zhiliaoapp.musically.feed.FeedABCDEFragment"
+          ],
+          "reelContainerViewIds": []
+        }
+    validations:
+      required: true
+
+  - type: textarea
+    id: how-verified
+    attributes:
+      label: How did you verify these signatures?
+      description: Describe your testing method. What tool did you use? Did reel counting work after the update?
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Test device
+      placeholder: e.g. Pixel 8 Pro, Android 14
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I verified these signatures work on the app version listed above
+          required: true
+        - label: My JSON validates against `shared/config-schema/app-signatures.schema.json`
+          required: true
+        - label: I did not include any personal data (account names, IDs, tokens)
+          required: true
+        - label: I'm happy for this to be merged into the community signatures file under the MIT license
+          required: true

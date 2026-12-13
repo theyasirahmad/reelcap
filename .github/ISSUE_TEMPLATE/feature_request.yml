@@ -1,0 +1,82 @@
+name: Feature Request
+description: Suggest a new feature or improvement for FocusGuard
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make FocusGuard better. Please describe your idea clearly — the more context you give, the better we can evaluate it.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Which platform(s) would this affect?
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - Both
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature area
+      options:
+        - Reel / scroll counting
+        - Cooldown system
+        - App blocking
+        - Long-form allowlist
+        - Dashboard / stats
+        - Settings / configuration
+        - Notifications
+        - Accessibility / sideload features
+        - Widgets / quick tiles
+        - Community / open source tooling
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation where you felt something was missing or frustrating.
+      placeholder: "When I open TikTok after my cooldown ends, I lose track of how many reels I already watched. I'd like..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What would you like to happen? Be as specific as you can.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any other ways you thought about solving this?
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: How important is this to you?
+      options:
+        - Nice to have
+        - Would use this regularly
+        - Blocking my use of the app
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and feature requests — this is not a duplicate
+          required: true
+        - label: I'm willing to help implement or test this feature
+          required: false

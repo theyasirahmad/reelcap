@@ -57,7 +57,7 @@ Facebook, Instagram, TikTok, Snapchat, Twitter/X, YouTube Shorts, Pinterest, Red
 
 ## Package
 
-`com.vertus.focusguard`
+`dev.yasir.focusguard`
 
 ## License
 

@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.vertus.focusguard"
+    namespace = "dev.yasir.focusguard"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.vertus.focusguard"
+        applicationId = "dev.yasir.focusguard"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

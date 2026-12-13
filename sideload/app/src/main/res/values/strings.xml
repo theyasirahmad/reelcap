@@ -58,7 +58,7 @@
     <string name="btn_done">Done</string>
 
     <!-- Privacy policy -->
-    <string name="privacy_policy_url">https://vertus.app/focusguard/privacy</string>
+    <string name="privacy_policy_url">https://github.com/theyasirahmad/block-social-media/blob/main/PRIVACY.md</string>
     <string name="privacy_policy_label">Privacy Policy</string>
     <string name="vpn_privacy_note">The VPN runs entirely on your device. No network traffic is sent to our servers.</string>
 

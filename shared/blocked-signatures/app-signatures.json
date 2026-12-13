@@ -1,0 +1,153 @@
+{
+  "$schema": "../../shared/config-schema/app-signatures.schema.json",
+  "_comment": "Community-maintained accessibility class names and view IDs for reel detection. Submit updates via GitHub Issues using the 'App Signature Update' template.",
+  "_lastValidated": "2024-01-01",
+  "signatures": [
+    {
+      "packageName": "com.zhiliaoapp.musically",
+      "bundleId": "com.zhiliaoapp.musically",
+      "appName": "TikTok",
+      "platform": "android",
+      "appVersion": "35.0.0",
+      "detectionMethod": "WINDOW_STATE_VERTICAL_SWIPE",
+      "reelContainerClasses": [
+        "com.ss.android.ugc.aweme.feed.ui.PagerMainFragment",
+        "com.ss.android.ugc.aweme.shortvideo.ui.VideoPlayFragment"
+      ],
+      "reelContainerViewIds": [
+        "com.zhiliaoapp.musically:id/feed_container",
+        "com.zhiliaoapp.musically:id/video_feed_pager"
+      ],
+      "feedScrollClasses": [],
+      "feedScrollViewIds": [],
+      "notes": "TikTok uses full-screen vertical swipe. WINDOW_STATE_CHANGED on PagerMainFragment = reel swipe. Verified on Android 14, TikTok 35.x.",
+      "contributors": ["focusguard-team"],
+      "lastUpdated": "2024-01-01"
+    },
+    {
+      "packageName": "com.instagram.android",
+      "bundleId": "com.instagram.android",
+      "appName": "Instagram",
+      "platform": "android",
+      "appVersion": "314.0.0",
+      "detectionMethod": "VIEW_SCROLLED_REEL_CONTAINER",
+      "reelContainerClasses": [
+        "com.instagram.androidsdk.reel.ui.IgReelContainerFragment",
+        "com.instagram.media.reel.player.PlayerFragment"
+      ],
+      "reelContainerViewIds": [
+        "com.instagram.android:id/reel_viewer_pager",
+        "com.instagram.android:id/clips_viewer_pager"
+      ],
+      "feedScrollClasses": [
+        "com.instagram.mainactivity.MainActivity"
+      ],
+      "feedScrollViewIds": [
+        "com.instagram.android:id/recycler_view",
+        "com.instagram.android:id/feed_recycler"
+      ],
+      "notes": "Instagram reels: scroll event on reel_viewer_pager = reel swipe. Feed: scroll event on feed_recycler = feed scroll (also counts for cooldown enforcement). Verified on Android 14, Instagram 314.x.",
+      "contributors": ["focusguard-team"],
+      "lastUpdated": "2024-01-01"
+    },
+    {
+      "packageName": "com.facebook.katana",
+      "bundleId": "com.facebook.katana",
+      "appName": "Facebook",
+      "platform": "android",
+      "appVersion": "460.0.0",
+      "detectionMethod": "VIEW_SCROLLED_REEL_CONTAINER",
+      "reelContainerClasses": [
+        "com.facebook.reels.player.ReelPlayerFragment",
+        "com.facebook.reels.ui.ReelsContainerFragment"
+      ],
+      "reelContainerViewIds": [
+        "com.facebook.katana:id/reels_pager",
+        "com.facebook.katana:id/video_player_container"
+      ],
+      "feedScrollClasses": [
+        "com.facebook.timeline.TimelineFragment",
+        "com.facebook.newsfeed.NewsFeedFragment"
+      ],
+      "feedScrollViewIds": [
+        "com.facebook.katana:id/newsfeed_recycler",
+        "com.facebook.katana:id/feed_root_scroll_view"
+      ],
+      "notes": "Facebook Reels embedded in feed and standalone. Feed scroll via newsfeed_recycler also blocked during cooldown.",
+      "contributors": ["focusguard-team"],
+      "lastUpdated": "2024-01-01"
+    },
+    {
+      "packageName": "com.google.android.youtube",
+      "bundleId": "com.google.ios.youtube",
+      "appName": "YouTube",
+      "platform": "android",
+      "appVersion": "19.0.0",
+      "detectionMethod": "WINDOW_STATE_SHORTS_TAB",
+      "reelContainerClasses": [
+        "com.google.android.apps.youtube.app.shorts.ShortsFragment",
+        "com.google.android.apps.youtube.app.shorts.ShortsPlayerFragment"
+      ],
+      "reelContainerViewIds": [
+        "com.google.android.youtube:id/shorts_slide_layout",
+        "com.google.android.youtube:id/shorts_pager"
+      ],
+      "feedScrollClasses": [],
+      "feedScrollViewIds": [],
+      "longFormAllowedClasses": [
+        "com.google.android.apps.youtube.app.watch.WatchFragment",
+        "com.google.android.apps.youtube.app.watchwhile.WatchWhileFragment"
+      ],
+      "notes": "Only Shorts tab is blocked. Regular video playback (WatchFragment) is ALWAYS ALLOWED even during cooldown — it qualifies as long-form content. Detection: WINDOW_STATE_CHANGED to ShortsFragment = Shorts session start.",
+      "contributors": ["focusguard-team"],
+      "lastUpdated": "2024-01-01"
+    },
+    {
+      "packageName": "com.snapchat.android",
+      "bundleId": "com.snapchat.android",
+      "appName": "Snapchat",
+      "platform": "android",
+      "appVersion": "12.80.0",
+      "detectionMethod": "WINDOW_STATE_VERTICAL_SWIPE",
+      "reelContainerClasses": [
+        "com.snap.mushroom.activities.spotlight.SpotlightContainerFragment",
+        "com.snap.maps.stories.StoryPlayerFragment"
+      ],
+      "reelContainerViewIds": [
+        "com.snapchat.android:id/spotlight_pager",
+        "com.snapchat.android:id/story_view_pager"
+      ],
+      "feedScrollClasses": [],
+      "feedScrollViewIds": [],
+      "notes": "Snapchat Spotlight (vertical swipe reels). Stories in vertical swipe mode also counted. Verified on Android 13.",
+      "contributors": ["focusguard-team"],
+      "lastUpdated": "2024-01-01"
+    },
+    {
+      "packageName": "com.twitter.android",
+      "bundleId": "com.atebits.Tweetie2",
+      "appName": "X (Twitter)",
+      "platform": "android",
+      "appVersion": "10.0.0",
+      "detectionMethod": "VIEW_SCROLLED_REEL_CONTAINER",
+      "reelContainerClasses": [
+        "com.twitter.android.compose.reels.VerticalVideoFragment",
+        "com.twitter.android.reels.ReelsFragment"
+      ],
+      "reelContainerViewIds": [
+        "com.twitter.android:id/reel_view_pager",
+        "com.twitter.android:id/for_you_video_pager"
+      ],
+      "feedScrollClasses": [
+        "com.twitter.android.timeline.TimelineFragment"
+      ],
+      "feedScrollViewIds": [
+        "com.twitter.android:id/recycler_view"
+      ],
+      "notes": "X/Twitter vertical video tab. Feed scroll also tracked. Package name may vary between X and Twitter legacy installs.",
+      "contributors": ["focusguard-team"],
+      "lastUpdated": "2024-01-01"
+    }
+  ],
+  "_ios_note": "iOS does not expose accessibility class names for third-party apps. FocusGuard iOS uses Screen Time API (DeviceActivity) for time-based reel estimation. See docs/REEL_DETECTION.md for details."
+}

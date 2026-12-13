@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/theyasirahmad/block-social-media/shared/config-schema/app-signatures.schema.json",
+  "title": "FocusGuard App Signatures",
+  "description": "Schema for community-maintained accessibility class names and view IDs used for reel detection in FocusGuard.",
+  "type": "object",
+  "required": ["signatures"],
+  "properties": {
+    "signatures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/AppSignature"
+      }
+    }
+  },
+  "definitions": {
+    "AppSignature": {
+      "type": "object",
+      "required": [
+        "packageName",
+        "appName",
+        "platform",
+        "appVersion",
+        "detectionMethod"
+      ],
+      "properties": {
+        "packageName": {
+          "type": "string",
+          "description": "Android package name (e.g. com.zhiliaoapp.musically) or iOS bundle ID prefix."
+        },
+        "bundleId": {
+          "type": "string",
+          "description": "iOS bundle ID (e.g. com.zhiliaoapp.musically). Same as packageName for Android."
+        },
+        "appName": {
+          "type": "string",
+          "description": "Human-readable app name."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios", "both"],
+          "description": "Platform these signatures apply to."
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "Minimum app version these signatures are valid for (semver or partial semver)."
+        },
+        "appVersionMax": {
+          "type": "string",
+          "description": "Optional: last app version these signatures are known to be valid for."
+        },
+        "detectionMethod": {
+          "type": "string",
+          "enum": [
+            "WINDOW_STATE_VERTICAL_SWIPE",
+            "VIEW_SCROLLED_REEL_CONTAINER",
+            "WINDOW_STATE_SHORTS_TAB",
+            "TIME_BASED_ESTIMATION"
+          ],
+          "description": "Which detection algorithm to use for this app."
+        },
+        "reelContainerClasses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Fully-qualified Android class names or iOS view types that identify the reel/short-form video container. A WINDOW_STATE_CHANGED event on these triggers a reel count increment."
+        },
+        "reelContainerViewIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Android resource-id strings (package:id/view_id) for reel containers. A TYPE_VIEW_SCROLLED event on these triggers a reel count increment."
+        },
+        "feedScrollClasses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Class names for the main feed (non-reel). Scroll events here enforce cooldown (block scrolling) but do not increment reel count."
+        },
+        "feedScrollViewIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Resource-IDs for the main feed. Same semantics as feedScrollClasses."
+        },
+        "longFormAllowedClasses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Class names that represent long-form content players. These are ALWAYS allowed even during cooldown (e.g. YouTube watch page)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Free-text notes about detection quirks, tested devices, etc."
+        },
+        "contributors": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "GitHub usernames or 'focusguard-team' for signatures shipped with the app."
+        },
+        "lastUpdated": {
+          "type": "string",
+          "format": "date",
+          "description": "ISO 8601 date when this entry was last verified."
+        }
+      }
+    }
+  }
+}

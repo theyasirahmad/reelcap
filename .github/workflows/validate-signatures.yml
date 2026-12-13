@@ -1,0 +1,71 @@
+name: Validate App Signatures
+
+on:
+  push:
+    paths: ['shared/blocked-signatures/**']
+  pull_request:
+    paths: ['shared/blocked-signatures/**']
+
+jobs:
+  validate:
+    name: Validate app-signatures.json
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON syntax
+        run: |
+          python3 -c "
+          import json, sys
+          try:
+              with open('shared/blocked-signatures/app-signatures.json') as f:
+                  data = json.load(f)
+              print('✅ JSON is valid')
+              print(f'Found signatures for {len(data[\"apps\"])} apps:')
+              for pkg in data['apps']:
+                  print(f'  - {pkg}')
+          except json.JSONDecodeError as e:
+              print(f'❌ Invalid JSON: {e}', file=sys.stderr)
+              sys.exit(1)
+          except KeyError as e:
+              print(f'❌ Missing required key: {e}', file=sys.stderr)
+              sys.exit(1)
+          "
+
+      - name: Validate schema structure
+        run: |
+          python3 -c "
+          import json, sys
+
+          REQUIRED_APP_FIELDS = ['app_version_tested']
+          OPTIONAL_APP_FIELDS = [
+              'reel_fragments', 'feed_fragments', 'dm_fragments',
+              'scroll_view_classes', 'reel_detection_method', 'notes'
+          ]
+
+          with open('shared/blocked-signatures/app-signatures.json') as f:
+              data = json.load(f)
+
+          errors = []
+
+          if 'schema_version' not in data:
+              errors.append('Missing top-level schema_version')
+          if 'apps' not in data:
+              errors.append('Missing top-level apps')
+          else:
+              for pkg, info in data['apps'].items():
+                  for field in REQUIRED_APP_FIELDS:
+                      if field not in info:
+                          errors.append(f'{pkg}: missing required field {field}')
+                  unknown = set(info.keys()) - set(REQUIRED_APP_FIELDS + OPTIONAL_APP_FIELDS)
+                  if unknown:
+                      errors.append(f'{pkg}: unknown fields: {unknown}')
+
+          if errors:
+              for e in errors:
+                  print(f'❌ {e}', file=sys.stderr)
+              sys.exit(1)
+          else:
+              print('✅ Schema structure is valid')
+          "

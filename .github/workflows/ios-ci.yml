@@ -1,0 +1,86 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ['ios/**']
+  pull_request:
+    branches: [main, develop]
+    paths: ['ios/**']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build iOS (App Store variant)
+    runs-on: macos-14   # M1 runner for faster builds
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.app
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (no signing)
+        run: |
+          xcodebuild build \
+            -project ios/appstore/FocusGuard.xcodeproj \
+            -scheme FocusGuard \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcpretty || exit 1
+
+      - name: Run Unit Tests
+        run: |
+          xcodebuild test \
+            -project ios/appstore/FocusGuard.xcodeproj \
+            -scheme FocusGuardTests \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcpretty || exit 1
+
+  testflight:
+    name: Upload to TestFlight
+    runs-on: macos-14
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.app
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: ios/appstore
+
+      - name: Decode distribution certificate
+        run: |
+          echo "${{ secrets.IOS_DIST_CERT_BASE64 }}" | base64 -d > dist.p12
+          security create-keychain -p "" build.keychain
+          security import dist.p12 -k build.keychain -P "${{ secrets.IOS_DIST_CERT_PASSWORD }}" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "" build.keychain
+          security default-keychain -s build.keychain
+
+      - name: Decode provisioning profiles
+        run: |
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}" | base64 -d > ~/Library/MobileDevice/Provisioning\ Profiles/FocusGuard.mobileprovision
+
+      - name: Upload to TestFlight via Fastlane
+        run: bundle exec fastlane beta
+        working-directory: ios/appstore
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          FASTLANE_SKIP_UPDATE_CHECK: "1"

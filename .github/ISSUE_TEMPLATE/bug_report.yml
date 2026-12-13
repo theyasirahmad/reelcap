@@ -1,0 +1,99 @@
+name: Bug Report
+description: Something isn't working correctly in FocusGuard
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. The more detail you provide, the faster we can fix it.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android (Play Store variant)
+        - Android (Sideload variant)
+        - iOS (App Store variant)
+        - iOS (Sideload / AltStore variant)
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: FocusGuard version
+      placeholder: e.g. 1.0.2
+    validations:
+      required: true
+
+  - type: input
+    id: android-version
+    attributes:
+      label: Android/iOS version
+      placeholder: e.g. Android 14 / iOS 17.2
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device model
+      placeholder: e.g. Samsung Galaxy S24 / iPhone 15 Pro
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which component is affected?
+      options:
+        - Reel counter (not counting reels)
+        - Reel counter (counting incorrectly)
+        - Cooldown (not activating)
+        - Cooldown (not releasing)
+        - App blocking (not blocking)
+        - App blocking (blocking too aggressively)
+        - VPN / DNS blocking
+        - Settings / configuration
+        - Dashboard / UI
+        - Service (crashes, stops)
+        - Other
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly. What did you do, what did you expect, what actually happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Instagram
+        2. Swipe through 10 reels
+        3. Check dashboard
+        4. Counter shows 0
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logcat output (Android) / Console output (iOS)
+      description: |
+        **Android**: `adb logcat -s FocusGuard:V` while reproducing
+        **iOS**: Xcode Console while reproducing
+      render: shell
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate
+          required: true
+        - label: I granted all required permissions (Usage access, Overlay, Accessibility for sideload)
+          required: false

@@ -1,8 +1,8 @@
 # ── FocusGuard ProGuard / R8 rules ─────────────────────────────────────────
 
 # Keep Room entities and DAOs (KSP generates code that accesses these by name)
--keep class com.vertus.focusguard.data.model.** { *; }
--keep interface com.vertus.focusguard.data.db.*Dao { *; }
+-keep class dev.yasir.focusguard.data.model.** { *; }
+-keep interface dev.yasir.focusguard.data.db.*Dao { *; }
 
 # Keep Hilt-generated classes
 -keep class dagger.hilt.** { *; }
@@ -24,16 +24,16 @@
 }
 
 # VpnService — keep so Android can bind to it
--keep class com.vertus.focusguard.vpn.FocusVpnService { *; }
+-keep class dev.yasir.focusguard.vpn.FocusVpnService { *; }
 
 # Accessibility service (sideload only — harmless in play store build)
--keep class com.vertus.focusguard.service.FocusAccessibilityService { *; }
+-keep class dev.yasir.focusguard.service.FocusAccessibilityService { *; }
 
 # Device admin receiver (sideload only — harmless in play store build)
--keep class com.vertus.focusguard.service.FocusDeviceAdminReceiver { *; }
+-keep class dev.yasir.focusguard.service.FocusDeviceAdminReceiver { *; }
 
 # BroadcastReceivers referenced from the manifest
--keep class com.vertus.focusguard.service.BootReceiver { *; }
+-keep class dev.yasir.focusguard.service.BootReceiver { *; }
 
 # General Android keep rules
 -keepclassmembers class * extends android.content.BroadcastReceiver { *; }

@@ -1,4 +1,4 @@
-// Shared signing settings for every FocusGuard target.
+// Shared signing settings for every Reelcap target.
 // Copy Signing.local.xcconfig.example to Signing.local.xcconfig and put your
 // 10-character Apple team ID there. That file is gitignored.
 DEVELOPMENT_TEAM =

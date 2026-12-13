@@ -52,8 +52,8 @@ jobs:
         run: |
           set +e
           xcodebuild build \
-            -project FocusGuard.xcodeproj \
-            -scheme FocusGuard \
+            -project Reelcap.xcodeproj \
+            -scheme Reelcap \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO > build.log 2>&1
@@ -102,7 +102,7 @@ jobs:
 
       - name: Verify bundle layout
         run: |
-          APP=build/Build/Products/Debug-iphonesimulator/FocusGuard.app
+          APP=build/Build/Products/Debug-iphonesimulator/Reelcap.app
           fail=0
           check() { # path, extension point key path, expected value
             local bundle="$1" key="$2" want="$3"
@@ -116,15 +116,15 @@ jobs:
             group=$(/usr/libexec/PlistBuddy -c "Print :AppGroupIdentifier" "$bundle/Info.plist" 2>/dev/null)
             echo "$bundle -> $key=$got AppDisplayName=$name AppGroupIdentifier=$group"
           }
-          check "$APP" ":CFBundleIdentifier" "dev.yasir.focusguard"
-          check "$APP/PlugIns/FocusGuardMonitor.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.deviceactivity.monitor-extension"
-          check "$APP/PlugIns/FocusGuardShieldConfiguration.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.ManagedSettingsUI.shield-configuration-service"
-          check "$APP/PlugIns/FocusGuardShieldAction.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.ManagedSettings.shield-action-service"
-          check "$APP/Extensions/FocusGuardReport.appex" ":EXAppExtensionAttributes:EXExtensionPointIdentifier" "com.apple.deviceactivityui.report-extension"
+          check "$APP" ":CFBundleIdentifier" "dev.yasir.reelcap"
+          check "$APP/PlugIns/ReelcapMonitor.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.deviceactivity.monitor-extension"
+          check "$APP/PlugIns/ReelcapShieldConfiguration.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.ManagedSettingsUI.shield-configuration-service"
+          check "$APP/PlugIns/ReelcapShieldAction.appex" ":NSExtension:NSExtensionPointIdentifier" "com.apple.ManagedSettings.shield-action-service"
+          check "$APP/Extensions/ReelcapReport.appex" ":EXAppExtensionAttributes:EXExtensionPointIdentifier" "com.apple.deviceactivityui.report-extension"
           # The monitor extension must not link SwiftUI or FamilyControls (6 MB memory limit).
           # Debug builds keep the code in <name>.debug.dylib next to a stub executable.
-          MONDIR="$APP/PlugIns/FocusGuardMonitor.appex"
-          libs=$(for f in "$MONDIR/FocusGuardMonitor" "$MONDIR/FocusGuardMonitor.debug.dylib"; do
+          MONDIR="$APP/PlugIns/ReelcapMonitor.appex"
+          libs=$(for f in "$MONDIR/ReelcapMonitor" "$MONDIR/ReelcapMonitor.debug.dylib"; do
                    [ -f "$f" ] && otool -L "$f" | tail -n +2 | awk '{print $1}'
                  done | xargs -n1 basename | sort -u | tr '\n' ' ')
           echo "Monitor links: $libs"
@@ -142,3 +142,65 @@ jobs:
             echo "::notice title=Bundle::app + 4 extensions embedded, extension points and privacy manifests OK"
           fi
           exit $fail
+
+  test:
+    name: Unit tests (ReelcapCore on iOS Simulator)
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios/Packages/ReelcapCore
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          runtimes = sorted((r for r in data if "iOS" in r), reverse=True)
+          for r in runtimes:
+              for d in data[r]:
+                  if d.get("isAvailable") and d["name"].startswith("iPhone"):
+                      print(d["udid"]); sys.exit(0)
+          ')
+          if [ -z "$UDID" ]; then echo "::error title=Simulator::no available iPhone simulator"; exit 1; fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices available | grep "$UDID"
+
+      - name: Test
+        run: |
+          set +e
+          SCHEME=$(xcodebuild -list -json 2>/dev/null | python3 -c '
+          import json, sys
+          schemes = json.load(sys.stdin).get("workspace", {}).get("schemes", [])
+          print(next((s for s in schemes if s.endswith("-Package")), "ReelcapCore"))')
+          echo "Scheme: $SCHEME"
+          xcodebuild test \
+            -scheme "$SCHEME" \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build > test.log 2>&1
+          status=$?
+          grep -E "Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|\*\* TEST" test.log | tail -5
+          summary=$(grep -E "Executed [0-9]+ tests" test.log | tail -1 | sed 's/^ *//')
+          if [ $status -ne 0 ]; then
+            # XCTest failures: /path/File.swift:LINE: error: -[Suite test] : message
+            grep -E "^/.+:[0-9]+: error: " test.log | sed "s#^$GITHUB_WORKSPACE/##" | awk '!seen[$0]++' > failures.txt || true
+            head -10 failures.txt | while IFS= read -r line; do
+              file=$(echo "$line" | cut -d: -f1); ln=$(echo "$line" | cut -d: -f2)
+              msg=$(echo "$line" | cut -d: -f4- | sed 's/^ *//' | sed 's/%/%25/g')
+              echo "::error file=$file,line=$ln::$msg"
+            done
+            if [ ! -s failures.txt ]; then
+              grep -E "error:" test.log | awk '!seen[$0]++' | head -10 | while IFS= read -r l; do echo "::error::$(echo "$l" | sed 's/%/%25/g')"; done
+            fi
+            { echo "## Unit tests failed"; echo '```'; cat failures.txt; tail -120 test.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "::notice title=Unit tests::$summary"
+          { echo "## Unit tests"; echo "$summary"; } >> "$GITHUB_STEP_SUMMARY"

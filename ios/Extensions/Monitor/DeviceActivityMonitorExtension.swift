@@ -1,6 +1,7 @@
 import DeviceActivity
 import Foundation
 import ManagedSettings
+import ReelcapCore
 
 /// Called by iOS, out of process, when a monitored interval starts or ends
 /// or a usage threshold is reached.

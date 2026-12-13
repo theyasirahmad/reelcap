@@ -1,7 +1,10 @@
 import Foundation
+import ReelcapCore
 
+/// Every external URL the app shows. Change them here only.
 enum AppLinks {
-    static let privacyPolicy = URL(string: "https://theyasirahmad.github.io/block-social-media/privacy")!
-    static let sourceCode = URL(string: "https://github.com/theyasirahmad/block-social-media")!
-    static let reportIssue = URL(string: "https://github.com/theyasirahmad/block-social-media/issues/new/choose")!
+    static let privacyPolicy = URL(string: "https://theyasirahmad.github.io/reelcap/privacy/")!
+    static let support = URL(string: "https://theyasirahmad.github.io/reelcap/support/")!
+    static let sourceCode = URL(string: "https://github.com/theyasirahmad/reelcap")!
+    static let reportIssue = URL(string: "https://github.com/theyasirahmad/reelcap/issues/new/choose")!
 }

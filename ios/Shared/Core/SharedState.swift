@@ -1,4 +1,5 @@
 import Foundation
+import ReelcapCore
 
 /// The identifier comes from APP_GROUP_ID in ios/project.yml (via Info.plist).
 enum AppGroup {
@@ -9,14 +10,6 @@ enum AppGroup {
     static var defaults: UserDefaults {
         guard let identifier else { return .standard }
         return UserDefaults(suiteName: identifier) ?? .standard
-    }
-}
-
-/// Calendar-day key, e.g. "2026-12-14", in the device's current time zone.
-enum DayKey {
-    static func key(for date: Date = Date(), calendar: Calendar = .current) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 }
 
@@ -90,12 +83,27 @@ enum SharedState {
         defaults.string(forKey: "dailyLimitReachedDay") == DayKey.key()
     }
 
+    /// The day key on which the daily limit was last reached, if any.
+    static var dailyLimitReachedDay: String? {
+        defaults.string(forKey: "dailyLimitReachedDay")
+    }
+
     static func markDailyLimitReached() {
         defaults.set(DayKey.key(), forKey: "dailyLimitReachedDay")
     }
 
     static func clearDailyLimitReached() {
         defaults.removeObject(forKey: "dailyLimitReachedDay")
+    }
+
+    // MARK: Commitment lock
+
+    /// Weakening settings is refused until this lock lifts.
+    static func commitmentLock(now: Date = Date(), calendar: Calendar = .current) -> CommitmentLock {
+        CommitmentLock(cooldownEndsAt: cooldownEndsAt,
+                       dailyLimitReachedToday: isDailyLimitReachedToday,
+                       now: now,
+                       calendar: calendar)
     }
 
     // MARK: Arming and event timestamps (for the early-fire guard and debugging)

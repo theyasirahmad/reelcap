@@ -1,5 +1,6 @@
 import Foundation
 import ManagedSettings
+import ReelcapCore
 
 /// The user's chosen apps, categories and websites as opaque Screen Time
 /// tokens. Uses ManagedSettings types only (no FamilyControls), so the

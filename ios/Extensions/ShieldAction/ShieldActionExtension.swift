@@ -1,4 +1,5 @@
 import ManagedSettings
+import ReelcapCore
 
 /// Handles taps on the shield. The only button is "OK", which closes the
 /// shielded app. There is deliberately no "ignore limit" button.

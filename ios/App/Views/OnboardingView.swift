@@ -1,7 +1,8 @@
 import FamilyControls
 import SwiftUI
+import ReelcapCore
 
-/// Explains what FocusGuard does and what iOS allows, then asks for Screen
+/// Explains what Reelcap does and what iOS allows, then asks for Screen
 /// Time access and lets the user choose apps.
 struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
@@ -26,7 +27,7 @@ struct OnboardingView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
         }
-        .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
+        .familyActivityPicker(isPresented: $showPicker, selection: model.selectionBinding)
     }
 
     // MARK: Pages

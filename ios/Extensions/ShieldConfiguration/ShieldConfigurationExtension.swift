@@ -1,6 +1,7 @@
 import ManagedSettings
 import ManagedSettingsUI
 import UIKit
+import ReelcapCore
 
 /// Builds the screen iOS shows over a shielded app or website.
 /// It reads the reason (cooldown or daily limit) from the App Group.

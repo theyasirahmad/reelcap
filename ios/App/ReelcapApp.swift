@@ -1,7 +1,8 @@
 import SwiftUI
+import ReelcapCore
 
 @main
-struct FocusGuardApp: App {
+struct ReelcapApp: App {
     @StateObject private var model = AppModel()
 
     var body: some Scene {
@@ -32,12 +33,21 @@ struct RootView: View {
 }
 
 struct MainTabView: View {
+    @EnvironmentObject private var model: AppModel
+
     var body: some View {
         TabView {
             DashboardView()
                 .tabItem { Label("Today", systemImage: "hourglass") }
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
+        }
+        .alert("Limit locked",
+               isPresented: Binding(get: { model.lockNotice != nil },
+                                    set: { if !$0 { model.lockNotice = nil } })) {
+            Button("OK", role: .cancel) { model.lockNotice = nil }
+        } message: {
+            Text(model.lockNotice ?? "")
         }
     }
 }

@@ -5,61 +5,61 @@ import Foundation
 /// iOS can't see individual reel swipes, so the reel budget is time-based:
 /// `reelLimitCount × secondsPerReel` of use in the selected apps
 /// (default ≈100 reels × ≈15 s = 25 minutes).
-struct FocusConfig: Codable, Equatable {
+public struct FocusConfig: Codable, Equatable {
 
     // Reel budget → cooldown
-    var reelLimitEnabled: Bool = true
-    var reelLimitCount: Int = 100
-    var secondsPerReel: Int = 15
-    var cooldownMinutes: Int = 30
+    public var reelLimitEnabled: Bool = true
+    public var reelLimitCount: Int = 100
+    public var secondsPerReel: Int = 15
+    public var cooldownMinutes: Int = 30
 
     // Daily limit
-    var dailyLimitEnabled: Bool = true
-    var dailyLimitMinutes: Int = 30
+    public var dailyLimitEnabled: Bool = true
+    public var dailyLimitMinutes: Int = 30
 
     // MARK: Ranges (mirrors the Android settings where the platform allows)
 
-    static let reelLimitRange = 10...300
-    static let secondsPerReelRange = 5...60
-    static let cooldownRange = 5...180
-    static let dailyLimitRange = 5...480
+    public static let reelLimitRange = 10...300
+    public static let secondsPerReelRange = 5...60
+    public static let cooldownRange = 5...180
+    public static let dailyLimitRange = 5...480
 
     /// DeviceActivity refuses monitored intervals shorter than 15 minutes.
     /// The cooldown itself can be any length: its end is detected by the
     /// *start* of a 15-minute `cooldownEnd` window scheduled in the future.
-    static let monitoredWindowMinutes = 15
+    public static let monitoredWindowMinutes = 15
 
     // MARK: Derived values
 
     /// Minutes of selected-app use that approximate `reelLimitCount` reels.
-    var reelBudgetMinutes: Int {
+    public var reelBudgetMinutes: Int {
         let seconds = Double(reelLimitCount * secondsPerReel)
         return max(1, Int((seconds / 60).rounded(.up)))
     }
 
     /// Cooldown length actually scheduled (clamped to `cooldownRange`).
-    var effectiveCooldownMinutes: Int {
+    public var effectiveCooldownMinutes: Int {
         cooldownMinutes.clamped(to: Self.cooldownRange)
     }
 
     /// 80% warning point for the reel budget, if it's distinct from the limit.
-    var reelWarningMinutes: Int? { Self.warningPoint(for: reelBudgetMinutes) }
+    public var reelWarningMinutes: Int? { Self.warningPoint(for: reelBudgetMinutes) }
 
     /// 80% warning point for the daily limit, if it's distinct from the limit.
-    var dailyWarningMinutes: Int? { Self.warningPoint(for: dailyLimitMinutes) }
+    public var dailyWarningMinutes: Int? { Self.warningPoint(for: dailyLimitMinutes) }
 
     /// Reels remaining after the warning fires (for notification copy).
-    var reelsLeftAtWarning: Int {
+    public var reelsLeftAtWarning: Int {
         max(1, reelLimitCount - Int(Double(reelLimitCount) * 0.8))
     }
 
-    static func warningPoint(for limit: Int) -> Int? {
+    public static func warningPoint(for limit: Int) -> Int? {
         let warning = Int(Double(limit) * 0.8)
         return (warning >= 1 && warning < limit) ? warning : nil
     }
 
     /// Returns a copy with every value forced into its supported range.
-    func clamped() -> FocusConfig {
+    public func clamped() -> FocusConfig {
         var c = self
         c.reelLimitCount = c.reelLimitCount.clamped(to: Self.reelLimitRange)
         c.secondsPerReel = c.secondsPerReel.clamped(to: Self.secondsPerReelRange)
@@ -70,9 +70,21 @@ struct FocusConfig: Codable, Equatable {
 
     // MARK: Codable with defaults, so adding a field never wipes saved settings
 
-    init() {}
+    public init(reelLimitEnabled: Bool = true,
+                reelLimitCount: Int = 100,
+                secondsPerReel: Int = 15,
+                cooldownMinutes: Int = 30,
+                dailyLimitEnabled: Bool = true,
+                dailyLimitMinutes: Int = 30) {
+        self.reelLimitEnabled = reelLimitEnabled
+        self.reelLimitCount = reelLimitCount
+        self.secondsPerReel = secondsPerReel
+        self.cooldownMinutes = cooldownMinutes
+        self.dailyLimitEnabled = dailyLimitEnabled
+        self.dailyLimitMinutes = dailyLimitMinutes
+    }
 
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = FocusConfig()
         reelLimitEnabled = try c.decodeIfPresent(Bool.self, forKey: .reelLimitEnabled) ?? d.reelLimitEnabled
@@ -85,7 +97,7 @@ struct FocusConfig: Codable, Equatable {
 }
 
 extension Comparable {
-    func clamped(to range: ClosedRange<Self>) -> Self {
+    public func clamped(to range: ClosedRange<Self>) -> Self {
         min(max(self, range.lowerBound), range.upperBound)
     }
 }

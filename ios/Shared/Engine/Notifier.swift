@@ -1,5 +1,6 @@
 import Foundation
 import UserNotifications
+import ReelcapCore
 
 /// Local notifications only. Nothing is sent off the device.
 enum Notifier {

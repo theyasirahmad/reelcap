@@ -1,4 +1,5 @@
 import Foundation
+import ReelcapCore
 
 /// The app's name and identifiers, read from Info.plist at runtime.
 ///

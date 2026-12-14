@@ -1,12 +1,13 @@
 import DeviceActivity
 import ManagedSettings
 import SwiftUI
+import ReelcapCore
 
-/// Renders today's usage of the selected apps inside the FocusGuard app.
+/// Renders today's usage of the selected apps inside the Reelcap app.
 /// iOS runs this extension in a sandbox: it can show usage data but cannot
 /// send it to the app or anywhere else.
 @main
-struct FocusGuardReportExtension: DeviceActivityReportExtension {
+struct ReelcapReportExtension: DeviceActivityReportExtension {
     var body: some DeviceActivityReportScene {
         TodayUsageReport { summary in
             TodayUsageView(summary: summary)

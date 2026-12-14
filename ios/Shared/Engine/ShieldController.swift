@@ -1,4 +1,5 @@
 import ManagedSettings
+import ReelcapCore
 
 extension ManagedSettingsStore.Name {
     /// Shield applied for the length of a cooldown.

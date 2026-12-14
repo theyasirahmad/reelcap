@@ -1,6 +1,7 @@
 import DeviceActivity
 import FamilyControls
 import SwiftUI
+import ReelcapCore
 
 struct DashboardView: View {
     @EnvironmentObject private var model: AppModel
@@ -31,7 +32,7 @@ struct DashboardView: View {
                 .padding()
             }
             .navigationTitle("Today")
-            .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
+            .familyActivityPicker(isPresented: $showPicker, selection: model.selectionBinding)
         }
     }
 

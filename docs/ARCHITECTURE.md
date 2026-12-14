@@ -24,36 +24,43 @@ Both AccessibilityService (Android) and Screen Time API / DeviceActivity (iOS) r
 ## Repository Layout
 
 ```
-focusguard/
-├── android/
-│   ├── playstore/           # AccessibilityService + UsageStats (no Device Admin)
-│   └── sideload/            # + Device Admin, full VPN, reel counter
+reelcap/
+├── android/                      # one Gradle project, two product flavors
+│   ├── app/src/main/             # shared: AccessibilityService engine, Usage access,
+│   │                             #   reel detector, cooldowns, commitment lock, UI
+│   ├── app/src/play/             # Google Play flavor (FlavorFeatures: everything off)
+│   ├── app/src/full/             # self-distributed APK: VPN DNS filter, optional
+│   │                             #   Device Admin, FGS fallback monitor + lock activity
+│   ├── app/src/test/             # JVM unit tests (detector, cooldown clock, lock rules…)
+│   ├── app/schemas/              # exported Room schemas (migrations start at v1)
+│   └── gradle/libs.versions.toml
 ├── ios/
 │   ├── appstore/            # Screen Time API + NEDNSProxyProvider
 │   └── sideload/            # + ReplayKit-based reel detection (AltStore)
 ├── shared/
 │   ├── config-schema/
-│   │   └── focusguard-config.schema.json
-│   ├── blocked-signatures/
-│   │   └── app-signatures.json   # community-maintained class names per app version
-│   └── domain-lists/
-│       ├── social-media-domains.txt
-│       └── longform-allowlist.txt
+│   │   └── app-signatures.schema.json
+│   └── blocked-signatures/
+│       └── app-signatures.json   # community-maintained class names / view IDs,
+│                                 #   bundled into the Android app as an asset
 ├── docs/
-│   ├── ARCHITECTURE.md           # this file
-│   ├── REEL_DETECTION.md
-│   └── STORE_SUBMISSION.md
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.yml
-│   │   ├── app_signature_update.yml
-│   │   └── feature_request.yml
+│   ├── scripts/validate_signatures.py
 │   └── workflows/
-│       ├── android-ci.yml
+│       ├── android-ci.yml        # play + full: assemble, unit tests, lint, Play manifest guard
 │       ├── ios-ci.yml
 │       └── validate-signatures.yml
 └── README.md
 ```
+
+**Android flavors.** `play` ships to Google Play and declares only Usage access and
+notifications. The AccessibilityService enforces everything and draws a
+`TYPE_ACCESSIBILITY_OVERLAY`, so the build has no foreground service, no overlay
+permission, no VPN, no Device Admin and no INTERNET permission. `full` is the
+self-distributed APK (`dev.yasir.reelcap.full`) and adds the optional extras.
+Each flavor provides an object `dev.yasir.reelcap.flavor.FlavorFeatures` with
+the same API, so shared code never references flavor-only classes.
 
 ---
 

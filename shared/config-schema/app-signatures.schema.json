@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/theyasirahmad/block-social-media/shared/config-schema/app-signatures.schema.json",
-  "title": "FocusGuard App Signatures",
-  "description": "Schema for community-maintained accessibility class names and view IDs used for reel detection in FocusGuard.",
+  "$id": "https://github.com/theyasirahmad/reelcap/shared/config-schema/app-signatures.schema.json",
+  "title": "Reelcap App Signatures",
+  "description": "Schema for community-maintained accessibility class names and view IDs used for reel detection in Reelcap.",
   "type": "object",
   "required": ["signatures"],
   "properties": {
@@ -91,7 +91,7 @@
         "contributors": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "GitHub usernames or 'focusguard-team' for signatures shipped with the app."
+          "description": "GitHub usernames or 'reelcap-team' for signatures shipped with the app."
         },
         "lastUpdated": {
           "type": "string",

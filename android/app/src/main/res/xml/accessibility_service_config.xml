@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Events are limited at runtime to the apps the user selected
+    (AccessibilityServiceInfo.packageNames). View IDs are needed to tell a
+    Reels/Shorts player apart from a chat or profile screen. The service never
+    reads text content or typed input.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/accessibility_service_description"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="100"
+    android:packageNames="com.facebook.katana,com.instagram.android,com.zhiliaoapp.musically,com.ss.android.ugc.trill,com.snapchat.android,com.twitter.android,com.reddit.frontpage,com.google.android.youtube"
+    android:settingsActivity="dev.yasir.reelcap.ui.MainActivity"
+    android:summary="@string/accessibility_service_summary"
+    tools:ignore="UnusedAttribute" />

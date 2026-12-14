@@ -36,24 +36,33 @@ FocusGuard counts the reels. When you hit 100 (configurable), a cooldown kicks i
 ## Platforms
 
 ### Android
-Two variants ship side-by-side:
 
-**`playstore/`** — Uses `UsageStatsManager` + foreground service. Play Store compatible.
+One Gradle project in `android/` with two product flavors:
 
-**`sideload/`** — Adds on-device VPN DNS proxy, full-screen overlay, AccessibilityService reel counter, Device Admin lock. For personal use.
+| Flavor | Application ID | Distribution | What's inside |
+|---|---|---|---|
+| `play` | `dev.yasir.reelcap` | Google Play | AccessibilityService reel counter and cooldowns, daily limit from Usage access, accessibility overlay. No foreground service, overlay permission, VPN, Device Admin or INTERNET permission. |
+| `full` | `dev.yasir.reelcap.full` | GitHub Releases / F-Droid | Everything in `play`, plus an on-device DNS filter for browsers, optional Device Admin uninstall friction, and a fallback monitor for when Accessibility is off. |
 
 ```
-Minimum SDK: 26 (Android 8)
-Target SDK: 35
-Package: dev.yasir.focusguard
+minSdk 26 (Android 8) · targetSdk 36 (Android 16) · JDK 17
 ```
 
-**Quick start:**
+**Build and test:**
 ```bash
-git clone https://github.com/theyasirahmad/block-social-media
-cd block-social-media/sideload
-./gradlew assembleDebug
+git clone https://github.com/theyasirahmad/reelcap
+cd reelcap/android
+./gradlew assemblePlayDebug assembleFullDebug   # APKs in app/build/outputs/apk/
+./gradlew testPlayDebugUnitTest lintPlayDebug    # unit tests + lint
 ```
+
+Sideloading the `full` APK on Android 13+: open App info → ⋮ → **Allow restricted settings**
+before turning on the accessibility service. The in-app setup walks you through it.
+
+Signed release builds read `android/keystore.properties` (never committed) or the
+`REELCAP_KEYSTORE_FILE`, `REELCAP_KEYSTORE_PASSWORD`, `REELCAP_KEY_ALIAS` and
+`REELCAP_KEY_PASSWORD` environment variables. Tagging `v*` builds a Play `.aab` and a
+`full` APK into a draft GitHub release.
 
 ### iOS
 Uses Apple's Screen Time API (`FamilyControls` + `ManagedSettings` + `DeviceActivity`).

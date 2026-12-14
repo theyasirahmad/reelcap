@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Product name: change it here and nowhere else. Kotlin code and layouts
+        read R.string.app_name, and strings that mention the app take it as %1$s.
+        Strings the system displays directly (accessibility description, channel
+        names) avoid the name on purpose.
+    -->
+    <string name="app_name" translatable="false">Reelcap</string>
+
+    <!-- Notifications -->
+    <string name="channel_monitor_name">Background monitor</string>
+    <string name="channel_monitor_description">Shown while the fallback usage monitor is running</string>
+    <string name="channel_alerts_name">Limits and cooldowns</string>
+    <string name="channel_alerts_description">Warnings before a reel cooldown and when one starts</string>
+    <string name="notif_reel_warning_title">Almost at your reel limit</string>
+    <string name="notif_reel_warning_text">%1$d of %2$d reels watched. A cooldown starts at %2$d.</string>
+    <string name="notif_cooldown_title">Scroll cooldown started</string>
+    <string name="notif_cooldown_text">Reels and feeds are paused for %1$d minutes. Long videos and messages still work.</string>
+
+    <!-- Accessibility service (shown by Android in Settings › Accessibility) -->
+    <string name="accessibility_service_label">Reel and feed limits</string>
+    <string name="accessibility_service_summary">Counts the short videos you scroll and pauses feeds when your own limit is reached.</string>
+    <string name="accessibility_service_description">This service recognises when a short-video feed (Instagram Reels, YouTube Shorts, TikTok, Facebook Reels, Snapchat Spotlight) or a social feed is on screen in the apps you selected. It counts the short videos you scroll and, when your own limit or cooldown is active, closes those screens. It only checks which screen is open. It does not read your messages, passwords or anything you type, and nothing leaves your phone.</string>
+
+    <!-- Block screens -->
+    <string name="cooldown_title">Scroll cooldown</string>
+    <string name="cooldown_body">You scrolled %1$d reels. Reels and feeds are paused until the timer ends.</string>
+    <string name="cooldown_suggestions">Still open: long YouTube videos, messages, podcasts and articles.</string>
+    <string name="cooldown_suggestions_offline">Take a break: a walk, a chat, a page of a book.</string>
+    <string name="btn_ok_close">OK</string>
+    <string name="btn_watch_long_form">Watch something long instead</string>
+    <string name="btn_open_app">Open %1$s</string>
+    <string name="lock_title">Time\'s up for today</string>
+    <string name="lock_body">You\'ve used your %1$s daily limit for these apps.</string>
+    <string name="lock_used_today">Used today: %1$s</string>
+    <string name="lock_resets">Resets at midnight</string>
+    <string name="btn_close_app">Close %1$s</string>
+    <string name="btn_grace_period">5 more minutes</string>
+    <string name="grace_warning_message">You\'ll get 5 minutes, then this screen comes back. The time still counts toward today.</string>
+    <string name="btn_i_understand">Yes, 5 minutes</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <!-- Onboarding -->
+    <string name="setup_welcome_title">Scroll less, without quitting</string>
+    <string name="setup_welcome_body">%1$s counts the reels and shorts you watch. After your limit it pauses reels and feeds for a while, and long videos, messages and everything else keep working.</string>
+    <string name="setup_usage_title">Usage access</string>
+    <string name="setup_usage_body">Lets %1$s see how long you spend in the apps you choose today, the same numbers Digital Wellbeing shows. This is used for your daily time limit and dashboard and stays on this phone.</string>
+    <string name="setup_restricted_title">Allow restricted settings first</string>
+    <string name="setup_restricted_body">Because you installed this APK yourself, Android blocks the next permission until you allow it:\n\n1. Tap “Open app info”.\n2. Tap ⋮ (top right) → “Allow restricted settings”.\n3. Confirm, then come back here.\n\nIf you don\'t see the option, try enabling the service first. Android shows the option only after one attempt.</string>
+    <string name="setup_open_app_info">Open app info</string>
+    <string name="setup_notifications_title">Notifications</string>
+    <string name="setup_notifications_body">So %1$s can warn you at 80%% of your reel limit and tell you when a cooldown starts.</string>
+    <string name="setup_overlay_title">Fallback lock screen</string>
+    <string name="setup_overlay_body">Optional. Lets the lock screen appear even if the accessibility service is off.</string>
+    <string name="setup_vpn_title">Block in browsers too</string>
+    <string name="setup_vpn_body">Optional. Runs an on-device DNS filter so the same sites are blocked in your browser once you hit your daily limit. Android will show a VPN key icon while it\'s active.</string>
+    <string name="setup_admin_title">Make uninstalling harder</string>
+    <string name="setup_admin_body">Optional. While enabled, you have to turn this off in Settings before you can uninstall, an extra step for impulse moments. It never locks or wipes your phone.</string>
+    <string name="setup_done_title">You\'re set</string>
+    <string name="setup_done_body">Open Instagram, YouTube or TikTok as usual. The counter runs in the background.</string>
+    <string name="btn_continue">Continue</string>
+    <string name="btn_grant">Grant</string>
+    <string name="btn_open_settings">Open settings</string>
+    <string name="btn_skip">Skip</string>
+    <string name="btn_next">Next</string>
+    <string name="btn_finish">Go to dashboard</string>
+    <string name="granted">Granted ✓</string>
+
+    <!-- Prominent disclosure (Google Play User Data policy). Keep it separate from other screens. -->
+    <string name="disclosure_title">Use of Accessibility Service</string>
+    <string name="disclosure_body">%1$s uses Android\'s Accessibility Service to recognise when a short-video feed (Instagram Reels, YouTube Shorts, TikTok, Facebook Reels, Snapchat Spotlight) or a social feed is on screen in the apps you choose. It uses this to count the short videos you scroll and to close those screens when your own limit or cooldown is active.\n\n%1$s only checks which screen is open. It does not read your messages, passwords or anything you type. Everything stays on your phone and nothing is sent anywhere.\n\nYou can turn this off any time in Settings → Accessibility.</string>
+    <string name="disclosure_agree">Agree and continue</string>
+    <string name="disclosure_decline">Not now</string>
+    <string name="disclosure_declined_note">Without it, %1$s can still show your usage, but it can\'t count reels or pause feeds. You can turn it on later from the dashboard.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_reels_today">Reels today</string>
+    <string name="dashboard_reels_progress">%1$d / %2$d</string>
+    <string name="dashboard_reels_remaining">%1$d more before a %2$d-minute cooldown</string>
+    <string name="dashboard_reels_total">%1$d watched today in total</string>
+    <string name="dashboard_cooldown_title">Scroll cooldown active</string>
+    <string name="dashboard_cooldown_body">Reels and feeds are paused for %1$s</string>
+    <string name="dashboard_cooldown_longform">Long videos and messages still work.</string>
+    <string name="dashboard_limit_reached">Daily limit reached</string>
+    <string name="dashboard_remaining">%1$s remaining</string>
+    <string name="dashboard_of">of %1$s</string>
+    <string name="dashboard_breakdown">Today\'s breakdown</string>
+    <string name="dashboard_empty">No time in limited apps today</string>
+    <string name="dashboard_active">Limits on</string>
+    <string name="dashboard_paused">Limits paused</string>
+    <string name="dashboard_active_sub">Social apps you selected</string>
+    <string name="dashboard_a11y_off_title">Reel counting is off</string>
+    <string name="dashboard_a11y_off_body">Turn on the accessibility service to count reels and pause feeds.</string>
+    <string name="dashboard_usage_off_title">Usage access is off</string>
+    <string name="dashboard_usage_off_body">Grant Usage access to track and enforce your daily time limit.</string>
+    <string name="btn_turn_on">Turn on</string>
+    <string name="settings">Settings</string>
+
+    <!-- Commitment lock -->
+    <string name="locked_note">Available again in %1$d min</string>
+    <string name="lock_banner_title">Limits are locked</string>
+    <string name="lock_banner_body">You can make limits stricter now. Loosening them is available again in %1$d min.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="back">Back</string>
+    <string name="settings_reels_section">Reels and shorts</string>
+    <string name="settings_reel_counting">Count reels and shorts</string>
+    <string name="settings_reel_counting_desc">Uses the accessibility service</string>
+    <string name="settings_reel_limit">Cooldown after %1$d reels</string>
+    <string name="settings_cooldown_length">Cooldown lasts %1$d minutes</string>
+    <string name="settings_long_form">Allow long videos during cooldown</string>
+    <string name="settings_long_form_desc">Keeps the regular YouTube player open while Shorts and feeds are paused</string>
+    <string name="settings_long_form_threshold">Long-form means %1$s or longer</string>
+    <string name="settings_long_form_threshold_desc">Used where an app exposes video length; YouTube Shorts are always short-form</string>
+    <string name="settings_daily_section">Daily time limit</string>
+    <string name="settings_daily_limit">%1$d minutes a day</string>
+    <string name="settings_daily_limit_desc">Shared across all apps you selected</string>
+    <string name="settings_apps_section">Apps to limit</string>
+    <string name="settings_browser_section">Browsers</string>
+    <string name="settings_vpn">Block these sites in browsers</string>
+    <string name="settings_vpn_desc">On-device DNS filter, active after the daily limit. Nothing leaves your phone except normal DNS lookups.</string>
+    <string name="settings_protection_section">Protection</string>
+    <string name="settings_pin">Require a PIN to pause or change limits</string>
+    <string name="settings_pin_desc">A speed bump for impulse moments</string>
+    <string name="settings_pin_change">Change PIN</string>
+    <string name="settings_device_admin">Make uninstalling harder</string>
+    <string name="settings_permissions_section">Permissions</string>
+    <string name="settings_a11y_status">Accessibility service</string>
+    <string name="settings_usage_status">Usage access</string>
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="settings_about_section">About</string>
+    <string name="settings_privacy">Privacy policy</string>
+    <string name="settings_support">Help and support</string>
+    <string name="settings_source">Source code</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="pin_set_title">Set a PIN</string>
+    <string name="pin_enter_title">Enter your PIN</string>
+    <string name="pin_hint">4–6 digits</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_confirm">Confirm</string>
+
+    <!-- Public URLs: one constant each. -->
+    <string name="privacy_policy_url" translatable="false">https://theyasirahmad.github.io/reelcap/privacy/</string>
+    <string name="support_url" translatable="false">https://theyasirahmad.github.io/reelcap/support/</string>
+    <string name="source_code_url" translatable="false">https://github.com/theyasirahmad/reelcap</string>
+
+</resources>

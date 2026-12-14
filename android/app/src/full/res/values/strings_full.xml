@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_monitor_text">Watching your daily social media limit</string>
+    <string name="device_admin_description">Turning this on means you\'ll have to switch it off in Settings before uninstalling, a deliberate extra step. It declares no device policies and never locks or wipes your phone.</string>
+    <string name="device_admin_disable_warning">This removes the uninstall speed bump. Your limits will keep working until you uninstall.</string>
+</resources>

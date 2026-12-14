@@ -2,138 +2,116 @@ name: Android CI
 
 on:
   push:
-    branches: [main, develop]
-    paths: ['android/**', 'sideload/**', 'playstore/**']
+    branches: [main, 'agency/**']
+    tags: ['v*']
+    paths: ['android/**', 'shared/**', '.github/workflows/android-ci.yml']
   pull_request:
-    branches: [main, develop]
-    paths: ['android/**', 'sideload/**', 'playstore/**']
+    branches: [main]
+    paths: ['android/**', 'shared/**', '.github/workflows/android-ci.yml']
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: android
+
 jobs:
-  lint-and-test:
-    name: Lint + Unit Tests
+  verify:
+    name: Build, test, lint (${{ matrix.flavor }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
-        variant: [playstore, sideload]
-
+        flavor: [play, full]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: '17'
-          distribution: 'temurin'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
-      - name: Lint (${{ matrix.variant }})
-        run: ./gradlew :app:lint
-        working-directory: ${{ matrix.variant }}
+      - name: Capitalise flavor
+        id: f
+        run: echo "name=$(echo '${{ matrix.flavor }}' | sed 's/./\U&/')" >> "$GITHUB_OUTPUT"
 
-      - name: Unit tests (${{ matrix.variant }})
-        run: ./gradlew :app:testDebugUnitTest
-        working-directory: ${{ matrix.variant }}
+      - name: Assemble, unit-test and lint
+        run: >
+          ./gradlew --no-daemon
+          :app:assemble${{ steps.f.outputs.name }}Debug
+          :app:test${{ steps.f.outputs.name }}DebugUnitTest
+          :app:lint${{ steps.f.outputs.name }}Debug
 
-      - name: Upload lint results
-        if: failure()
-        uses: actions/upload-artifact@v4
+      # Guards the Play policy decisions in docs/PLAY_STORE_COMPLIANCE.md (no FGS,
+      # overlay, VPN, Device Admin or INTERNET in the play build) and checks that
+      # bundled native libraries are 16 KB-page aligned.
+      - name: Play build guards
+        if: matrix.flavor == 'play'
+        run: >
+          python3 ../.github/scripts/check_play_build.py
+          app/build/intermediates/merged_manifest/playDebug/processPlayDebugMainManifest/AndroidManifest.xml
+          app/build/outputs/apk/play/debug/app-play-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: lint-results-${{ matrix.variant }}
-          path: ${{ matrix.variant }}/app/build/reports/lint-results-debug.html
-
-  build-debug:
-    name: Build Debug APK
-    runs-on: ubuntu-latest
-    needs: lint-and-test
-    strategy:
-      matrix:
-        variant: [playstore, sideload]
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-
-      - name: Build Debug APK (${{ matrix.variant }})
-        run: ./gradlew :app:assembleDebug
-        working-directory: ${{ matrix.variant }}
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: focusguard-${{ matrix.variant }}-debug
-          path: ${{ matrix.variant }}/app/build/outputs/apk/debug/*.apk
-          retention-days: 7
-
-  build-release:
-    name: Build Release AAB (Play Store)
-    runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: lint-and-test
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-
-      - name: Decode keystore
-        run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore.jks
-        working-directory: playstore
-
-      - name: Build Release AAB
-        run: |
-          ./gradlew :app:bundleRelease \
-            -Pandroid.injected.signing.store.file=keystore.jks \
-            -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
-            -Pandroid.injected.signing.key.alias=${{ secrets.KEY_ALIAS }} \
-            -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
-        working-directory: playstore
-
-      - name: Build Release APK (sideload)
-        run: |
-          ./gradlew :app:assembleRelease \
-            -Pandroid.injected.signing.store.file=../../playstore/keystore.jks \
-            -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
-            -Pandroid.injected.signing.key.alias=${{ secrets.KEY_ALIAS }} \
-            -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }}
-        working-directory: sideload
-
-      - name: Upload Release artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: focusguard-release-${{ github.ref_name }}
+          name: reelcap-${{ matrix.flavor }}-debug
           path: |
-            playstore/app/build/outputs/bundle/release/*.aab
-            sideload/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/${{ matrix.flavor }}/debug/*.apk
+            android/app/build/reports/
+          if-no-files-found: ignore
 
-      - name: Create GitHub Release
+  release:
+    name: Release artifacts
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.REELCAP_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "REELCAP_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secret; release artifacts will be unsigned."
+          fi
+
+      - name: Build Play bundle and full APK
+        env:
+          REELCAP_KEYSTORE_PASSWORD: ${{ secrets.REELCAP_KEYSTORE_PASSWORD }}
+          REELCAP_KEY_ALIAS: ${{ secrets.REELCAP_KEY_ALIAS }}
+          REELCAP_KEY_PASSWORD: ${{ secrets.REELCAP_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:bundlePlayRelease :app:assembleFullRelease
+
+      - name: Draft GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            sideload/app/build/outputs/apk/release/app-release.apk
-          name: FocusGuard ${{ github.ref_name }}
           draft: true
-          generate_release_notes: true
+          files: |
+            android/app/build/outputs/bundle/playRelease/*.aab
+            android/app/build/outputs/apk/full/release/*.apk

@@ -1,47 +1,22 @@
 # Changelog
 
-All notable changes to Reelcap will be documented here.
+All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org/).
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [Unreleased]: toward 1.0.0
 
----
-
-## [Unreleased]
-
-### Android
-- Reel counter via AccessibilityService (Instagram, TikTok, YouTube Shorts, Facebook, Snapchat, Reddit)
-- Three detection methods: vertical swipe events, reel container scroll, Shorts tab detection
-- Cooldown overlay with allowed-apps list (long-form content, messaging, navigation)
-- ReelSession tracking with per-app daily totals
-- Pool mode: shared reel quota across all monitored apps
-
-### iOS
-- Initial SwiftUI app with FamilyControls integration
-- Time-based reel heuristic (100 reels ≈ 25 min of short-form content)
-- DeviceActivity monitor extension for out-of-process limit enforcement
-- FamilyActivityPicker for user-driven app selection
-- PIN protection via SHA-256
-
----
-
-## [0.1.0] — 2024-12-01 (Pre-release)
+### Changed
+- **Renamed from FocusGuard to Reelcap** (the old name was taken on the App Store). IDs: Android `dev.yasir.reelcap` / `dev.yasir.reelcap.full`; iOS `dev.yasir.reelcap` + 4 extensions; App Group `group.dev.yasir.reelcap`.
+- Android: the separate `playstore/` and `sideload/` projects are now one `android/` project with `play` and `full` flavors.
+- Android `play`: all enforcement runs in the accessibility service with an accessibility overlay. No foreground service, overlay permission, VPN, Device Admin, QUERY_ALL_PACKAGES or INTERNET.
+- Target API 36.
 
 ### Added
-- **Android Play Store variant** (`playstore/`) — UsageStatsManager-based daily time limit with 30-minute default
-- **Android sideload variant** (`sideload/`) — Full VPN + AccessibilityService + Device Admin blocking
-- On-device VPN DNS proxy (NXDOMAIN for blocked domains, forward to 8.8.8.8 for all else)
-- Full-screen overlay (`SYSTEM_ALERT_WINDOW`) when blocked app is foregrounded
-- PIN protection with SHA-256 storage, brute-force lockout
-- 5-minute grace period for forgetting to disable block before a session
-- Room Database with entities: `DailyUsage`, `BlockedApp`, `BlockConfig`, `BlockedDomain`
-- Hilt DI, Jetpack Compose UI, WorkManager for midnight quota reset
-- BootReceiver for persistence across device reboots
-- Clock-manipulation-resistant timing via `SystemClock.elapsedRealtime()`
-- Pre-bundled block list: Facebook, Instagram, TikTok, Snapchat, Twitter/X, Reddit, Pinterest, BeReal
-- Pre-bundled domain block list: 50+ social media domains and CDNs
-- `CONTRIBUTING.md`, `ROADMAP.md`, `PRIVACY.md`, `README.md`
-- GitHub Actions CI: Android build validation, iOS build validation, signature verification
-- Bug report and feature request issue templates
+- Android: reel counting from community signatures (`shared/blocked-signatures/app-signatures.json`), 80% warning, cooldown that closes reel and feed screens while keeping YouTube long-form open, daily time limit from Usage access, commitment lock, prominent-disclosure consent screen, Android 13+ restricted-settings guidance (`full`).
+- iOS: SwiftUI app with Monitor, ShieldConfiguration, ShieldAction and Report extensions. Time-based reel budget (reels × 15 s), cooldown shield, daily limit, 80% warning, commitment lock, usage report, privacy manifests in every target.
+- Tests: 43 JVM unit tests per Android flavor; 46 XCTest cases in `ReelcapCore`, run on an iOS Simulator in CI.
+- CI: Android matrix build, test and lint with a Play-manifest guard; iOS build + tests on macOS; signature validation; GitHub Pages deploy.
+- Website with privacy policy and support page; store listing copy; Play Store and App Store compliance research; launch plan; MIT LICENSE.
 
-[Unreleased]: https://github.com/theyasirahmad/reelcap/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/theyasirahmad/reelcap/releases/tag/v0.1.0
+### Removed
+- iOS Network Extension and the planned iOS sideload variant.
+- Company references: Reelcap is an independent project by Yasir Ahmed.

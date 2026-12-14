@@ -1,7 +1,6 @@
 {
   "$schema": "../../shared/config-schema/app-signatures.schema.json",
-  "_comment": "Community-maintained accessibility class names and view IDs for reel detection. Submit updates via GitHub Issues using the 'App Signature Update' template.",
-  "_lastValidated": "2024-01-01",
+  "_comment": "Community-maintained accessibility class names and view IDs for reel detection. SEED VALUES: none of these have been captured on a real device yet. Verify with `adb shell uiautomator dump` and submit corrections via the 'App Signature Update' issue template.",
   "signatures": [
     {
       "packageName": "com.zhiliaoapp.musically",
@@ -20,9 +19,11 @@
       ],
       "feedScrollClasses": [],
       "feedScrollViewIds": [],
-      "notes": "TikTok uses full-screen vertical swipe. WINDOW_STATE_CHANGED on PagerMainFragment = reel swipe. Verified on Android 14, TikTok 35.x.",
-      "contributors": ["reelcap-maintainers"],
-      "lastUpdated": "2024-01-01"
+      "notes": "TikTok uses full-screen vertical swipe. WINDOW_STATE_CHANGED on PagerMainFragment = reel swipe.x. UNVERIFIED seed values: capture real IDs on a device before relying on them.",
+      "contributors": [
+        "reelcap-maintainers"
+      ],
+      "lastUpdated": "2026-12-14"
     },
     {
       "packageName": "com.instagram.android",
@@ -46,9 +47,11 @@
         "com.instagram.android:id/recycler_view",
         "com.instagram.android:id/feed_recycler"
       ],
-      "notes": "Instagram reels: scroll event on reel_viewer_pager = reel swipe. Feed: scroll event on feed_recycler = feed scroll (also counts for cooldown enforcement). Verified on Android 14, Instagram 314.x.",
-      "contributors": ["reelcap-maintainers"],
-      "lastUpdated": "2024-01-01"
+      "notes": "Instagram reels: scroll event on reel_viewer_pager = reel swipe. Feed: scroll event on feed_recycler = feed scroll (also counts for cooldown enforcement).x. UNVERIFIED seed values: capture real IDs on a device before relying on them.",
+      "contributors": [
+        "reelcap-maintainers"
+      ],
+      "lastUpdated": "2026-12-14"
     },
     {
       "packageName": "com.facebook.katana",
@@ -73,9 +76,11 @@
         "com.facebook.katana:id/newsfeed_recycler",
         "com.facebook.katana:id/feed_root_scroll_view"
       ],
-      "notes": "Facebook Reels embedded in feed and standalone. Feed scroll via newsfeed_recycler also blocked during cooldown.",
-      "contributors": ["reelcap-maintainers"],
-      "lastUpdated": "2024-01-01"
+      "notes": "Facebook Reels embedded in feed and standalone. Feed scroll via newsfeed_recycler also blocked during cooldown. UNVERIFIED seed values: capture real IDs on a device before relying on them.",
+      "contributors": [
+        "reelcap-maintainers"
+      ],
+      "lastUpdated": "2026-12-14"
     },
     {
       "packageName": "com.google.android.youtube",
@@ -98,9 +103,11 @@
         "com.google.android.apps.youtube.app.watch.WatchFragment",
         "com.google.android.apps.youtube.app.watchwhile.WatchWhileFragment"
       ],
-      "notes": "Only Shorts tab is blocked. Regular video playback (WatchFragment) is ALWAYS ALLOWED even during cooldown — it qualifies as long-form content. Detection: WINDOW_STATE_CHANGED to ShortsFragment = Shorts session start.",
-      "contributors": ["reelcap-maintainers"],
-      "lastUpdated": "2024-01-01"
+      "notes": "Only Shorts tab is blocked. Regular video playback (WatchFragment) is ALWAYS ALLOWED even during cooldown — it qualifies as long-form content. Detection: WINDOW_STATE_CHANGED to ShortsFragment = Shorts session start. UNVERIFIED seed values: capture real IDs on a device before relying on them.",
+      "contributors": [
+        "reelcap-maintainers"
+      ],
+      "lastUpdated": "2026-12-14"
     },
     {
       "packageName": "com.snapchat.android",
@@ -119,9 +126,11 @@
       ],
       "feedScrollClasses": [],
       "feedScrollViewIds": [],
-      "notes": "Snapchat Spotlight (vertical swipe reels). Stories in vertical swipe mode also counted. Verified on Android 13.",
-      "contributors": ["reelcap-maintainers"],
-      "lastUpdated": "2024-01-01"
+      "notes": "Snapchat Spotlight (vertical swipe reels). Stories in vertical swipe mode also counted. UNVERIFIED seed values: capture real IDs on a device before relying on them.",
+      "contributors": [
+        "reelcap-maintainers"
+      ],
+      "lastUpdated": "2026-12-14"
     },
     {
       "packageName": "com.twitter.android",
@@ -144,9 +153,11 @@
       "feedScrollViewIds": [
         "com.twitter.android:id/recycler_view"
       ],
-      "notes": "X/Twitter vertical video tab. Feed scroll also tracked. Package name may vary between X and Twitter legacy installs.",
-      "contributors": ["reelcap-maintainers"],
-      "lastUpdated": "2024-01-01"
+      "notes": "X/Twitter vertical video tab. Feed scroll also tracked. Package name may vary between X and Twitter legacy installs. UNVERIFIED seed values: capture real IDs on a device before relying on them.",
+      "contributors": [
+        "reelcap-maintainers"
+      ],
+      "lastUpdated": "2026-12-14"
     }
   ],
   "_ios_note": "iOS does not expose accessibility class names for third-party apps. Reelcap iOS uses Screen Time API (DeviceActivity) for time-based reel estimation. See docs/REEL_DETECTION.md for details."

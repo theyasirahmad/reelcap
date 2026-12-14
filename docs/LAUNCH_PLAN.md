@@ -88,7 +88,7 @@ Both clocks start only when the accounts exist, so **Day 0 is the most valuable 
 
 **Both stores**
 - [ ] Privacy policy URL loads and matches the shipped permissions
-- [ ] No company name anywhere (`git grep -i "vertus\|decotechs"` returns nothing)
+- [ ] No company names anywhere in the repo, the app or the listings (the project is published by Yasir Ahmed as an individual)
 - [ ] No analytics, ads or crash SDKs (keeps "no data collected" true)
 - [ ] No medical claims or third-party logos in the listing or screenshots
 - [ ] Version 1.0.0, build number 1, CHANGELOG entry

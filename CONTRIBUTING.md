@@ -40,38 +40,15 @@ Look for issues tagged `good first issue` — these are scoped, well-defined, an
 ## Project Structure
 
 ```
-reelcap/
-├── android/
-│   ├── playstore/          ← Play Store build (accessibility optional)
-│   │   └── app/src/main/
-│   │       ├── java/dev/yasir/reelcap/
-│   │       │   ├── data/       (Room DB, Repository)
-│   │       │   ├── di/         (Hilt modules)
-│   │       │   ├── service/    (UsageMonitor, VPN, Watchdog, Boot)
-│   │       │   ├── ui/         (Compose screens, ViewModels)
-│   │       │   ├── vpn/        (DNS proxy)
-│   │       │   └── util/
-│   │       └── res/
-│   └── sideload/           ← Personal install (Device Admin + Accessibility)
-├── ios/
-│   ├── appstore/           ← App Store build (Screen Time API)
-│   └── sideload/           ← AltStore / direct install
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── REEL_DETECTION.md
-│   └── STORE_SUBMISSION.md
-├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.md
-│   │   └── feature_request.md
-│   └── workflows/
-│       ├── android-ci.yml
-│       └── ios-ci.yml
-├── CONTRIBUTING.md         (this file)
-├── PRIVACY.md
-├── ROADMAP.md
-└── README.md
+android/   one Gradle project, flavors play (Google Play) and full (GitHub/F-Droid)
+ios/       XcodeGen project: app + Monitor, ShieldConfiguration, ShieldAction, Report extensions
+           Packages/ReelcapCore holds the pure rules and their tests
+shared/    app-signatures.json (reel-screen signatures) + JSON schema
+site/      public website (privacy policy, support)
+docs/      architecture, compliance research, launch plan
 ```
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Build commands are in the [README](README.md#build).
 
 ---
 

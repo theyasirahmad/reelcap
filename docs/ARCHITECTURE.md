@@ -1,267 +1,137 @@
-# FocusGuard — Technical Architecture
+# Reelcap: Architecture
 
-> Last updated: December 2026
+Two native apps, one product. Each platform has a different ceiling on what a third-party app may observe. Android can see which screen another app is showing (through an accessibility service). iOS can only measure time in apps the user picked and pause them (through Screen Time). Everything below follows from that difference.
 
-## Cross-Platform Strategy
+## Why two native codebases
 
-**Decision: Separate native codebases (Kotlin + Swift)**
+| Option | Verdict | Reason |
+|---|---|---|
+| **Kotlin + Swift, separate** | ✅ Chosen | The core of each app is a system extension point: an Android `AccessibilityService`, and four iOS app extensions. Cross-platform frameworks can't run inside either. |
+| Flutter / React Native | ❌ | The accessibility callbacks and Screen Time extensions would still be native, leaving a thin shared UI that isn't worth a second toolchain. |
+| Kotlin Multiplatform | Later, maybe | Could share the pure rules (budget, cooldown, lock). Today those rules are about 300 lines per platform, each with its own tests. |
 
-Both AccessibilityService (Android) and Screen Time API / DeviceActivity (iOS) require deep OS integration that cannot be meaningfully abstracted. Any cross-platform bridge (React Native, Flutter, KMM) adds 50–200ms latency per accessibility event and cannot implement iOS App Extensions—which Apple requires for `DeviceActivityMonitor`. Separate native codebases keep contributor onboarding simple and each platform at full capability.
+What *is* shared: `shared/blocked-signatures/app-signatures.json` (Android reel-screen signatures, community-maintained) and its JSON schema.
 
-| Capability | React Native/Flutter | KMM | Separate Native |
-|---|---|---|---|
-| Android AccessibilityService | ❌ native module required | ✅ Kotlin | ✅ direct |
-| iOS Screen Time API | ❌ | ❌ Swift-only | ✅ direct Swift |
-| iOS DeviceActivity Extension | ❌ | ❌ | ✅ required |
-| Android VpnService | ❌ | ✅ | ✅ |
-| iOS NEPacketTunnelProvider | ❌ | ❌ | ✅ |
-| Open source contributor UX | 🔴 alienates both communities | 🟡 OK | ✅ |
-
-**Shared layer**: A JSON config schema (`shared/config-schema/focusguard-config.schema.json`) that both platforms read. If backend sync is added in a future premium tier, this schema becomes the API contract.
-
----
-
-## Repository Layout
+## Repository layout
 
 ```
-focusguard/
-├── android/
-│   ├── playstore/           # AccessibilityService + UsageStats (no Device Admin)
-│   └── sideload/            # + Device Admin, full VPN, reel counter
-├── ios/
-│   ├── appstore/            # Screen Time API + NEDNSProxyProvider
-│   └── sideload/            # + ReplayKit-based reel detection (AltStore)
-├── shared/
-│   ├── config-schema/
-│   │   └── focusguard-config.schema.json
-│   ├── blocked-signatures/
-│   │   └── app-signatures.json   # community-maintained class names per app version
-│   └── domain-lists/
-│       ├── social-media-domains.txt
-│       └── longform-allowlist.txt
-├── docs/
-│   ├── ARCHITECTURE.md           # this file
-│   ├── REEL_DETECTION.md
-│   └── STORE_SUBMISSION.md
-├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.yml
-│   │   ├── app_signature_update.yml
-│   │   └── feature_request.yml
-│   └── workflows/
-│       ├── android-ci.yml
-│       ├── ios-ci.yml
-│       └── validate-signatures.yml
-└── README.md
+android/                 one Gradle project, flavors: play | full
+  app/src/main/          shared code: accessibility engine, rules, UI, Room
+  app/src/play/          Play-only switches (FlavorFeatures)
+  app/src/full/          VPN DNS filter, Device Admin, fallback monitor, boot receiver
+  app/src/test/          JVM unit tests for the pure rules
+ios/
+  project.yml            XcodeGen spec (name and bundle prefix in one place)
+  App/                   SwiftUI app: onboarding, dashboard, settings
+  Extensions/            Monitor · ShieldConfiguration · ShieldAction · Report
+  Shared/                code compiled into several targets (engine, state, links)
+  Packages/ReelcapCore/  pure rules + unit tests (swift test / xcodebuild test)
+shared/                  signatures JSON + schema
+site/                    public website: landing, privacy policy, support (GitHub Pages)
+docs/                    research, launch plan, listings, this file
+.github/                 CI workflows, issue templates, build-check scripts
 ```
 
 ---
 
-## Android Architecture
+## Android
 
-### Component Overview
+### Flavors
+
+| | `play` (`dev.yasir.reelcap`) | `full` (`dev.yasir.reelcap.full`) |
+|---|---|---|
+| Distribution | Google Play | GitHub Releases, F-Droid |
+| Enforcement engine | Accessibility service only | Accessibility service, plus a foreground poll monitor when Accessibility is off |
+| Block screens | `TYPE_ACCESSIBILITY_OVERLAY` (no extra permission) | Same, plus a `SYSTEM_ALERT_WINDOW` activity in fallback mode |
+| Permissions | Usage access, notifications | + overlay, foreground service, boot, VPN, Device Admin, INTERNET (VPN only) |
+| Website blocking | — | On-device DNS filter (`ReelcapVpnService`) |
+
+`.github/scripts/check_play_build.py` runs in CI on the merged `play` manifest and fails the build if a Play-forbidden permission or component appears there. The reasons each item is excluded are in [PLAY_STORE_COMPLIANCE.md](PLAY_STORE_COMPLIANCE.md).
+
+### How a reel gets counted
 
 ```
-┌────────────────────────────────────────────────────────────────┐
-│  UI Layer (Jetpack Compose)                                    │
-│  DashboardScreen · SettingsScreen · LockOverlayActivity       │
-│  PermissionSetupScreen · CooldownOverlayView                  │
-└──────────────────────────┬─────────────────────────────────────┘
-                           │ ViewModels (Hilt)
-┌──────────────────────────▼─────────────────────────────────────┐
-│  Domain Layer                                                  │
-│  Repository · ReelRepository                                   │
-└──────────────────────────┬─────────────────────────────────────┘
-                           │
-┌──────────────────────────▼─────────────────────────────────────┐
-│  Data Layer (Room DB)                                          │
-│  BlockedAppDao · DailyUsageDao · BlockConfigDao                │
-│  BlockedDomainDao · ReelSessionDao                             │
-└────────────────────────────────────────────────────────────────┘
-
-Background Services (always-on):
-  UsageMonitorService     ← polls UsageStatsManager every 900ms
-  FocusVpnService         ← TUN/NXDOMAIN DNS proxy
-  FocusAccessibilityService ← overlay trigger, context detection
-  ReelCounterService      ← reel swipe detection (sideload only)
-  WatchdogWorker          ← WorkManager 15-min health check
-  BootReceiver            ← restart services after reboot
+Instagram shows a new reel
+        │  TYPE_WINDOW_STATE_CHANGED / TYPE_VIEW_SCROLLED (only for the packages in the config)
+        ▼
+ReelcapAccessibilityService ──► ReelDetector.onEvent()
+        │                         classifies the screen: REEL · FEED · LONG_FORM · ALLOWED · UNKNOWN
+        │                         using signatures (class names, view IDs, keyword fallback)
+        ▼
+ReelDebouncer (one count per package per window) ──► ReelRepository (+1, atomic SQL)
+        ▼
+ReelPolicy: 80% of the limit? → notification · at the limit? → CooldownClock.start()
+        ▼
+during a cooldown, a REEL or FEED screen → GLOBAL_ACTION_BACK + OverlayController shows BlockScreen
+LONG_FORM (YouTube watch page) and ALLOWED (DMs, search…) are never blocked
 ```
 
-### Database Schema (v2)
+### Rules (pure Kotlin, unit-tested in `app/src/test`)
 
-| Table | Key columns |
+| Object | Responsibility |
 |---|---|
-| `blocked_apps` | packageName, displayName, isEnabled, dailyLimitMinutes |
-| `daily_usage` | (packageName, dateKey) PK, usedMillis, lastUpdatedEpoch |
-| `block_config` | id=1, poolLimitMinutes, reelLimitCount, cooldownMinutes, allowLongFormDuringCooldown |
-| `blocked_domains` | domain, packageName, isWildcard |
-| `reel_sessions` | (dateKey, appPackage), reelCount, cooldownUntilElapsed |
+| `ReelDetector` | Signature matching → `Surface` |
+| `ReelPolicy`, `ReelDebouncer` | Counting since the last cooldown, the 80% warning, debounce |
+| `CooldownClock` | Start and remaining time using `elapsedRealtime` + wall clock + boot count, so changing the phone's clock doesn't end a cooldown |
+| `UsageAggregator` | Turns `UsageStatsManager` events into per-app foreground time for the daily limit |
+| `CommitmentLock` | During a cooldown, or after the daily limit until midnight, rejects any settings change that loosens a limit. Enforced in the data layer (`CommitmentGuard`), so neither the UI, the PIN nor the grace period can bypass it |
 
-### Time Tracking
+### Storage (Room, version 1, unreleased so no migrations yet)
 
-`SystemClock.elapsedRealtime()` is used for cooldown expirations — immune to user clock manipulation. `System.currentTimeMillis()` is used only for display/logging.
+`blocked_apps` · `daily_usage` (package, day) · `block_config` (single row) · `blocked_domains` (used by the `full` build) · `reel_sessions` (package, day) · `cooldown_state`. Everything is local; the `play` build has no INTERNET permission.
 
-### Reel Detection (Android)
+### Signatures
 
-Each platform uses a different UI pattern:
+`SignatureStore` loads `app-signatures.json` from the APK's assets (Gradle packages `shared/blocked-signatures/` as an asset source) and falls back to built-in defaults. **The current entries are unverified seed values.** Capturing real IDs on a device with `adb shell uiautomator dump` is the top contribution need. See [REEL_DETECTION.md](REEL_DETECTION.md).
 
-| App | Detection Method | Signal |
+---
+
+## iOS
+
+### Targets (all with the Family Controls entitlement and App Group `group.dev.yasir.reelcap`)
+
+| Target | Bundle ID | Job |
 |---|---|---|
-| TikTok | `TYPE_WINDOW_STATE_CHANGED` | Activity class contains `VideoPlayer` / `AwemeDetail` |
-| Snapchat Spotlight | `TYPE_WINDOW_STATE_CHANGED` | Class contains `Spotlight` |
-| Instagram Reels | `TYPE_VIEW_SCROLLED` | View class `VerticalViewPager` or ID contains `clips_viewer` |
-| Facebook Reels | `TYPE_VIEW_SCROLLED` | View ID contains `reel` |
-| YouTube Shorts | `TYPE_WINDOW_STATE_CHANGED` + `TYPE_VIEW_SCROLLED` | Class `ShortsActivity` / `ShortsPlayerFragment` |
+| Reelcap (app) | `dev.yasir.reelcap` | Onboarding → `AuthorizationCenter.requestAuthorization(for: .individual)`, `FamilyActivityPicker` for apps and web domains, settings, dashboard, hosts the report |
+| Monitor | `.monitor` | `DeviceActivityMonitor`: threshold events → shield and schedule the cooldown end. Links only Foundation, DeviceActivity, ManagedSettings and UserNotifications to stay under the ~6 MB memory limit |
+| ShieldConfiguration | `.shieldconfig` | The custom shield: remaining cooldown and long-form suggestions |
+| ShieldAction | `.shieldaction` | Shield button handling ("OK" closes) |
+| Report | `.report` | `DeviceActivityReport`: today's usage, drawn inside Apple's sandbox |
 
-**Debounce**: 500ms window per package to prevent double-counting rapid scroll events.
+No Network Extension (Apple restricts VPN apps to organisations; ManagedSettings already blocks domains) and no sideload variant. See [APP_STORE_COMPLIANCE.md](APP_STORE_COMPLIANCE.md).
 
-**Community-maintained signatures**: Class names change with app updates. Contributors submit updates via `shared/blocked-signatures/app-signatures.json` and the `app_signature_update` issue template.
-
-### Blocking Mechanism Priority
+### The reel budget state machine
 
 ```
-1. Reel cooldown active + content = SHORT_FORM   → BLOCK (AccessibilityService overlay)
-2. Reel cooldown active + content = LONG_FORM
-   + allowLongFormDuringCooldown = true          → ALLOW
-3. Daily time limit exceeded                     → BLOCK (UsageMonitorService overlay)
-4. 5-minute grace period active                  → ALLOW (counted toward usage)
-5. VPN DNS block active for domain               → NXDOMAIN
-6. App not in blocked list                       → ALLOW
+budget activity (00:00–23:59, repeats)
+   ├─ event "warn" at 0.8 × budget ──► notification
+   └─ event "limit" at budget ───────► shield the selected apps (store "cooldown")
+                                        save cooldownEndsAt
+                                        start one-off activity "cooldownEnd" (begins at now + cooldown)
+cooldownEnd.intervalDidStart ─────────► clear the shield, re-arm budget from now to 23:59
+                                        (skipped if under 15 min remain in the day)
+
+budget (seconds) = reel limit × seconds per reel (default 100 × 15 s = 25 min)
+threshold events within 60 s of startMonitoring are ignored (iOS 26 early-fire bug)
 ```
 
-### Long-form vs Short-form
+The pure parts (budget maths, cooldown end, early-fire guard, re-arm rule, commitment lock, day keys) live in `Packages/ReelcapCore`, with 46 XCTest cases that run in CI on an iOS Simulator.
 
-YouTube is the split case: Shorts are blocked during cooldown, regular videos (>3 min) are allowed. Detection uses accessibility class name (`ShortsActivity` = short-form). The `longFormMinDurationSeconds` config (default 180s) gates what counts as long-form across all platforms.
+### Storage
+
+Small keys in App Group `UserDefaults` (`Shared/Core/SharedState.swift`), readable by every extension. The `FamilyActivitySelection` tokens are opaque: the app never learns which apps were picked.
 
 ---
 
-## iOS Architecture
+## CI
 
-### Required Xcode Targets
-
-iOS requires **4 separate app extension targets** because Apple mandates specific extension types for each capability:
-
-```
-FocusGuard.xcodeproj
-├── FocusGuard           (main SwiftUI app)
-├── FocusGuardMonitor    (DeviceActivity Monitor Extension — usage thresholds)
-├── FocusGuardShield     (Shield Configuration Extension — custom block screen UI)
-├── FocusGuardShieldAction (Shield Action Extension — "5-min grace" tap handling)
-└── FocusGuardDNS        (Network Extension — NEDNSProxyProvider)
-```
-
-All targets share data via App Group: `group.dev.yasir.focusguard`
-
-### Screen Time API Limitations
-
-iOS provides **no API to detect individual reel swipes**. Options evaluated:
-
-| Approach | Feasible? | App Store? |
+| Workflow | Trigger | Does |
 |---|---|---|
-| Screen Time — time threshold | ✅ | ✅ |
-| Screen Recording + Vision ML | ⚠️ user must grant each session | ❌ |
-| Private APIs | ❌ | ❌ |
+| `android-ci.yml` | `android/**`, `shared/**` on `main` and `agency/**` | Matrix `play`/`full`: assemble, unit tests, lint, Play-manifest check. Tags `v*` → signed Play `.aab` + `full` APK in a draft release |
+| `ios-ci.yml` | `ios/**` | macOS runner: `xcodegen generate`, build app + 4 extensions unsigned, verify bundle layout and monitor links, run ReelcapCore tests on the Simulator. Errors surface as annotations |
+| `validate-signatures.yml` | `shared/**` | Schema + sanity check of `app-signatures.json` |
+| `pages.yml` | `site/**` on `main` | Publishes the website to GitHub Pages |
 
-**App Store variant**: Time-based reel estimation. Average reel watch = ~15-20s. 25 min in TikTok ≈ 100 reels → trigger cooldown. Surfaced in UI as "~100 reels estimated."
+## Minimum versions
 
-**Sideload variant** (AltStore): `RPSystemBroadcastPickerView` + `Vision` framework analyzes frames for scroll velocity and UI patterns (progress bars, swipe indicators).
-
-### Required Entitlements
-
-| Entitlement | Purpose | Notes |
-|---|---|---|
-| `com.apple.developer.family-controls` | Screen Time API | Requires written Apple approval (1–5 days) |
-| `com.apple.developer.networking.networkextension` with `dns-proxy` | NEDNSProxyProvider | Standard entitlement |
-| App Group | Shared data between extensions | Standard |
-
-### iOS Data Layer (SwiftData)
-
-```swift
-@Model class DailyUsageRecord      // usedSeconds per app per day
-@Model class ReelSessionRecord     // estimatedReelCount, cooldownUntil
-@Model class BlockConfiguration    // limits, cooldown settings
-@Model class BlockedAppRecord      // bundleId, familyActivityToken
-@Model class BlockedDomainRecord   // domain, category
-@Model class CooldownOverrideRecord // 5-min grace per app
-```
-
-Stored in a `ModelContainer` with group container so extensions can read/write.
-
----
-
-## CI/CD
-
-### Android (`android-ci.yml`)
-
-- Trigger: push/PR to `android/**`
-- Jobs: lint → unit tests → debug APK build (both variants)
-- Release: on `v*` tag → build AAB → upload artifact
-
-### iOS (`ios-ci.yml`)
-
-- Trigger: push/PR to `ios/**`
-- Runner: `macos-14` (M1)
-- Jobs: build (no signing) → unit tests
-- TestFlight: on `v*` tag → Fastlane beta lane
-
-### Branch Strategy
-
-```
-main       ← stable tagged releases only
-develop    ← integration, PRs target here
-feature/*  ← new features
-fix/*      ← bug fixes
-hotfix/*   ← critical prod fixes from main
-```
-
----
-
-## Community Contribution: App Signatures
-
-Social media apps update class names frequently. Rather than hard-coding them, FocusGuard ships a community-maintained file:
-
-**`shared/blocked-signatures/app-signatures.json`**
-```json
-{
-  "schema_version": "1",
-  "last_updated": "2026-12-14",
-  "apps": {
-    "com.instagram.android": {
-      "app_version_tested": "314.0.0",
-      "reel_fragments": ["com.instagram.reels.fragment.ReelsViewerFragment"],
-      "feed_fragments": ["com.instagram.feed.fragment.FeedFragment"]
-    }
-  }
-}
-```
-
-Contributors use the `app_signature_update` issue template when reel detection breaks after an app update. CI validates the JSON schema on every PR.
-
----
-
-## Future Backend (Premium)
-
-Tech: **Supabase** (open source, self-hostable — fits OSS ethos)
-
-Endpoints:
-- `GET/PUT /v1/config` — sync limits across devices
-- `GET/POST /v1/stats` — usage history for streak calculation
-- `POST /v1/family/invite` — family accounts (premium)
-- `GET /v1/streaks` — days under limit
-
-**Data that stays on-device only** (never syncs):
-- Exact timestamps of app opens
-- Which reels were watched
-- Raw scroll events
-
-Subscriptions via **RevenueCat** (abstracts App Store + Play Store).
-
----
-
-## Minimum Platform Versions
-
-| Platform | Minimum | Reason |
-|---|---|---|
-| Android | API 26 (Android 8.0) | UsageStatsManager fine-grained stats |
-| iOS | iOS 16.0 | FamilyControls + SwiftData |
+Android 8.0 (API 26), target API 36 · iOS 17.4 · JDK 17 · Xcode 26
